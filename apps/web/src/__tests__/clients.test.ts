@@ -63,14 +63,14 @@ describe('web/lib/clients', () => {
 
   it('mensagem individual e adiantar envio', async () => {
     const fetchMock = stubFetchJson({});
-    await enviarMensagemIndividual('55 11', { template: 'volte_sempre_pos_estadia', variaveis: ['Ana', 'Hotel'] });
+    await enviarMensagemIndividual('55 11', { template: 'volte_sempre_pos_atendimento', variaveis: ['Ana', 'Unidade'] });
     const { sendMessageNow } = await import('../lib/campaigns');
     await sendMessageNow('m 1');
     expect(fetchMock.mock.calls.map((c) => [c[0], c[1].method])).toEqual([
       [`${BASE}/contacts/55%2011/messages`, 'POST'],
       [`${BASE}/messages/m%201/send-now`, 'POST'],
     ]);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ template: 'volte_sempre_pos_estadia', variaveis: ['Ana', 'Hotel'] });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ template: 'volte_sempre_pos_atendimento', variaveis: ['Ana', 'Unidade'] });
   });
 
   it('prévia e gravação da lista', async () => {

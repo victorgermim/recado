@@ -21,9 +21,9 @@ export default function AutomacaoPage() {
     if (!tpl) return '';
     const sampleVars = tpl.variaveis.map((v) => {
       if (v === 'nome') return 'Ana';
-      if (v === 'hotel') return 'Pousada Exemplo';
-      if (v === 'checkin') return '28/11/2026';
-      if (v === 'checkout') return '03/12/2026';
+      if (v === 'unidade') return 'Clínica Exemplo';
+      if (v === 'inicio') return '28/11/2026';
+      if (v === 'fim') return '03/12/2026';
       if (v === 'voo') return 'G3 1450';
       if (v === 'horario') return '14:30';
       return 'Passeio de barco';
@@ -34,8 +34,8 @@ export default function AutomacaoPage() {
   return (
     <div className="tela">
       <PageHeader
-        titulo="Automação de Check-in e Check-out"
-        sub="Configure uma única vez: ao subir sua planilha com as datas de check-in e check-out, o sistema agenda tudo sozinho para cada cliente."
+        titulo="Automação de Início e Fim"
+        sub="Configure uma única vez: ao subir sua planilha com as datas de início e fim, o sistema agenda tudo sozinho para cada cliente."
         acoes={
           <button type="button" className="btn" onClick={() => router.push('/novo')}>
             Subir planilha agora →
@@ -51,19 +51,19 @@ export default function AutomacaoPage() {
               : 'Desativada'}
           </span>
           <strong>1. Boas-vindas</strong>
-          <small>Mensagem automática antes do cliente embarcar.</small>
+          <small>Mensagem automática antes da data de início.</small>
         </div>
 
         <div className="jornada-item">
           <span className="jornada-tag">Data da planilha</span>
-          <strong>2. Check-in no hotel</strong>
-          <small>Ex.: Ana chega em 28/11 na Pousada Exemplo.</small>
+          <strong>2. Início</strong>
+          <small>Ex.: a consulta da Ana na Clínica Exemplo é em 28/11.</small>
         </div>
 
         <div className="jornada-item">
           <span className="jornada-tag">Data da planilha</span>
-          <strong>3. Check-out e retorno</strong>
-          <small>Ex.: Mariana encerra a estadia em 03/12.</small>
+          <strong>3. Fim</strong>
+          <small>Ex.: o atendimento da Mariana termina em 03/12.</small>
         </div>
 
         <div className={`jornada-item ${farewellRule?.ativa ? 'ativa' : 'pausada'}`}>
@@ -79,7 +79,7 @@ export default function AutomacaoPage() {
 
       <section className="grade-regras">
         {regras.map((rule) => {
-          const isCheckin = rule.referencia === 'checkin';
+          const isInicio = rule.referencia === 'inicio';
           return (
             <article
               key={rule.id}
@@ -88,7 +88,7 @@ export default function AutomacaoPage() {
               <div className="regra-topo">
                 <div className="regra-titulo">
                   <div className="regra-icone">
-                    {isCheckin ? (
+                    {isInicio ? (
                       <svg
                         viewBox="0 0 24 24"
                         width="20"
@@ -164,7 +164,7 @@ export default function AutomacaoPage() {
                 </div>
                 <span>
                   {rule.direcao === 'antes' ? 'antes do' : 'depois do'}{' '}
-                  <b>{isCheckin ? 'Check-in' : 'Check-out'}</b>
+                  <b>{isInicio ? 'Início' : 'Fim'}</b>
                 </span>
                 <span>às</span>
                 <input
@@ -199,9 +199,9 @@ export default function AutomacaoPage() {
                 <span className="muted pequeno">
                   {rule.ativa
                     ? `Exemplo: ${
-                        isCheckin
-                          ? 'check-in 28/11 → envia em 26/11'
-                          : 'check-out 03/12 → envia em 04/12'
+                        isInicio
+                          ? 'início 28/11 → envia em 26/11'
+                          : 'fim 03/12 → envia em 04/12'
                       } às ${rule.horario}`
                     : 'Regra pausada — não será agendada nos próximos envios.'}
                 </span>

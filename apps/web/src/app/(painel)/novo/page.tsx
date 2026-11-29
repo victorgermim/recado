@@ -113,8 +113,8 @@ export default function NovoDisparoPage() {
   const readyRows = activeRows.filter((r) => r.erros.length === 0);
   const errorRows = activeRows.filter((r) => r.erros.length > 0);
   const warningRows = readyRows.filter((r) => r.avisos.length > 0);
-  const hasCheckinOrCheckout = readyRows.some(
-    (r) => parseSpreadsheetDate(r.valores.checkin) || parseSpreadsheetDate(r.valores.checkout)
+  const hasInicioOrFim = readyRows.some(
+    (r) => parseSpreadsheetDate(r.valores.inicio) || parseSpreadsheetDate(r.valores.fim)
   );
 
   const welcomeRule = regras.find((r) => r.id === 'boas_vindas');
@@ -151,7 +151,7 @@ export default function NovoDisparoPage() {
       .map((reg) => ({
         reg,
         envioEm: automationTimestampInZone(
-          reg.valores.checkin,
+          reg.valores.inicio,
           welcomeRule.direcao,
           welcomeRule.dias,
           welcomeRule.horario,
@@ -170,7 +170,7 @@ export default function NovoDisparoPage() {
       .map((reg) => ({
         reg,
         envioEm: automationTimestampInZone(
-          reg.valores.checkout,
+          reg.valores.fim,
           farewellRule.direcao,
           farewellRule.dias,
           farewellRule.horario,
@@ -197,9 +197,9 @@ export default function NovoDisparoPage() {
       return {
         nome: row.valores.nome ?? '',
         telefone: row.telefone,
-        hotel: row.valores.hotel || undefined,
-        checkin: row.valores.checkin || undefined,
-        checkout: row.valores.checkout || undefined,
+        unidade: row.valores.unidade || undefined,
+        inicio: row.valores.inicio || undefined,
+        fim: row.valores.fim || undefined,
         horario: row.valores.horario || undefined,
         passeio: row.valores.passeio || undefined,
         voo: row.valores.voo || undefined,
@@ -275,7 +275,7 @@ export default function NovoDisparoPage() {
       setCampaignName(
         parsed.arquivo.replace(/\.(csv|txt|xlsx?|ods)$/i, '').replace(/[-_]+/g, ' ')
       );
-      setSendMode(mapped.checkin || mapped.checkout ? 'jornada' : 'unico');
+      setSendMode(mapped.inicio || mapped.fim ? 'jornada' : 'unico');
       setStep(1);
     } catch (err: any) {
       setParseError(err?.message || 'Não foi possível ler este arquivo.');
@@ -381,7 +381,7 @@ export default function NovoDisparoPage() {
     <div className="tela">
       <PageHeader
         titulo="Novo envio"
-        sub="Suba sua planilha com as datas de check-in e check-out para agendar Boas-vindas e Volte sempre automaticamente, ou faça um envio avulso."
+        sub="Suba sua planilha com as datas de início e fim para agendar Boas-vindas e Volte sempre automaticamente, ou faça um envio avulso."
       />
 
       <ol className="passos">
@@ -438,7 +438,7 @@ export default function NovoDisparoPage() {
             <strong>Arraste sua lista de reservas aqui ou clique para escolher</strong>
             <span>
               Aceita Excel (.xlsx), CSV ou TXT separado por tabulação. Reconhece nome, WhatsApp,
-              hotel, check-in, check-out e serviço automaticamente.
+              unidade, início, fim e serviço automaticamente.
             </span>
             <input
               ref={fileInputRef}
@@ -453,7 +453,7 @@ export default function NovoDisparoPage() {
 
           <div className="linha-acoes">
             <button type="button" className="btn-sec" onClick={() => void handleLoadSample()}>
-              Carregar lista de exemplo (com check-in e check-out)
+              Carregar lista de exemplo (com datas de início e fim)
             </button>
             <button type="button" className="link" onClick={() => void handleDownloadSample()}>
               Baixar planilha modelo
@@ -481,8 +481,8 @@ export default function NovoDisparoPage() {
               </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              {hasCheckinOrCheckout && (
-                <span className="selo selo-respondido">✓ Check-in e Check-out identificados</span>
+              {hasInicioOrFim && (
+                <span className="selo selo-respondido">✓ Início e Fim identificados</span>
               )}
               <button
                 type="button"
@@ -717,20 +717,20 @@ export default function NovoDisparoPage() {
               <button
                 type="button"
                 className={`modo-card ${sendMode === 'jornada' ? 'ativo' : ''}`}
-                disabled={!hasCheckinOrCheckout}
+                disabled={!hasInicioOrFim}
                 onClick={() => {
                   setSendMode('jornada');
                   setPreviewIndex(0);
                 }}
               >
                 <div className="modo-card-topo">
-                  <strong>Automático (Check-in e Check-out)</strong>
+                  <strong>Automático (Início e Fim)</strong>
                   <span className="selo selo-respondido">Recomendado</span>
                 </div>
                 <small>
-                  {hasCheckinOrCheckout
-                    ? 'Agenda Boas-vindas antes do check-in e Volte sempre após o check-out para cada cliente.'
-                    : 'Adicione colunas de Check-in e Check-out na planilha para usar.'}
+                  {hasInicioOrFim
+                    ? 'Agenda Boas-vindas antes do início e Volte sempre após o fim para cada cliente.'
+                    : 'Adicione colunas de Início e Fim na planilha para usar.'}
                 </small>
               </button>
 
@@ -756,9 +756,9 @@ export default function NovoDisparoPage() {
               <>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {regras.map((rule) => {
-                    const isCheckin = rule.referencia === 'checkin';
+                    const isInicio = rule.referencia === 'inicio';
                     const enabledForImport = rule.ativa && !disabledStages.has(rule.id);
-                    const count = isCheckin ? welcomeScheduled.length : farewellScheduled.length;
+                    const count = isInicio ? welcomeScheduled.length : farewellScheduled.length;
                     return (
                       <div
                         key={rule.id}
@@ -833,7 +833,7 @@ export default function NovoDisparoPage() {
                               </div>
                               <span>
                                 {rule.direcao === 'antes' ? 'antes do' : 'depois do'}{' '}
-                                <b>{isCheckin ? 'Check-in' : 'Check-out'}</b> às
+                                <b>{isInicio ? 'Início' : 'Fim'}</b> às
                               </span>
                               <input
                                 type="time"
@@ -873,9 +873,9 @@ export default function NovoDisparoPage() {
                     <thead>
                       <tr>
                         <th>Cliente</th>
-                        <th>Check-in</th>
+                        <th>Início</th>
                         <th>Boas-vindas</th>
-                        <th>Check-out</th>
+                        <th>Fim</th>
                         <th>Volte sempre</th>
                       </tr>
                     </thead>
@@ -884,7 +884,7 @@ export default function NovoDisparoPage() {
                         const inTs =
                           welcomeActive && welcomeRule
                             ? automationTimestampInZone(
-                                row.valores.checkin,
+                                row.valores.inicio,
                                 welcomeRule.direcao,
                                 welcomeRule.dias,
                                 welcomeRule.horario,
@@ -894,7 +894,7 @@ export default function NovoDisparoPage() {
                         const outTs =
                           farewellActive && farewellRule
                             ? automationTimestampInZone(
-                                row.valores.checkout,
+                                row.valores.fim,
                                 farewellRule.direcao,
                                 farewellRule.dias,
                                 farewellRule.horario,
@@ -907,7 +907,7 @@ export default function NovoDisparoPage() {
                             <td>
                               <b>{row.valores.nome?.split(' ')[0]}</b>
                             </td>
-                            <td className="muted">{row.valores.checkin || '—'}</td>
+                            <td className="muted">{row.valores.inicio || '—'}</td>
                             <td>
                               {inTs ? (
                                 <span className="selo selo-agendado">{formatDateTime(inTs)}</span>
@@ -915,7 +915,7 @@ export default function NovoDisparoPage() {
                                 '—'
                               )}
                             </td>
-                            <td className="muted">{row.valores.checkout || '—'}</td>
+                            <td className="muted">{row.valores.fim || '—'}</td>
                             <td>
                               {outTs ? (
                                 <span className="selo selo-lido">{formatDateTime(outTs)}</span>
@@ -1188,7 +1188,7 @@ export default function NovoDisparoPage() {
             </h2>
             <p className="muted">
               {sendMode === 'jornada'
-                ? 'Cada cliente receberá as mensagens na data exata do seu check-in e check-out.'
+                ? 'Cada cliente receberá as mensagens na data exata de início e de fim.'
                 : 'Confira o resumo abaixo e escolha se deseja enviar agora ou agendar.'}{' '}
               <Link className="link pequeno" href="/uso-responsavel">
                 Ver ritmo, limites e uso responsável →

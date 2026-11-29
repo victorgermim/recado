@@ -152,7 +152,7 @@ export default function DisparosPage() {
 
       <PageHeader
         titulo="Envios"
-        sub="Acompanhe seus envios ativos, mensagens agendadas por check-in/check-out e respostas dos clientes."
+        sub="Acompanhe seus envios ativos, mensagens agendadas pelas datas de início e fim e respostas dos clientes."
         acoes={
           <>
             <Link className="btn-sec" href="/automacao">
@@ -216,7 +216,7 @@ export default function DisparosPage() {
       <section className="kpis">
         <SpotlightKpi className="destaque">
           <div className="kpi-grande-topo">
-            <span>Agendadas (Check-in / Out)</span>
+            <span>Agendadas (início / fim)</span>
             <div className="kpi-icone">
               <svg
                 viewBox="0 0 24 24"
@@ -457,7 +457,7 @@ export default function DisparosPage() {
 
           <div className="radar-bloco">
             <div className="radar-bloco-topo">
-              <span>Automações da estadia</span>
+              <span>Automações por período</span>
               <Link href="/automacao" className="link pequeno">
                 Ajustar
               </Link>
@@ -613,13 +613,13 @@ export default function DisparosPage() {
                           <small className="muted">{stats.total} clientes</small>
                           <ChannelBadge canal={c.canal ?? 'chatwoot'} />
                           {c.tipoAutomacao === 'boas_vindas' && (
-                            <span className="selo selo-respondido">Pré-check-in</span>
+                            <span className="selo selo-respondido">Antes do início</span>
                           )}
                           {c.tipoAutomacao === 'volte_sempre' && (
-                            <span className="selo selo-lido">Pós-check-out</span>
+                            <span className="selo selo-lido">Depois do fim</span>
                           )}
                           {c.tipoAutomacao === 'jornada' && (
-                            <span className="selo selo-respondido">Check-in e check-out</span>
+                            <span className="selo selo-respondido">Início e fim</span>
                           )}
                         </div>
                       </td>

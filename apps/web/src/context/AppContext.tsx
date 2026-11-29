@@ -78,7 +78,7 @@ export interface AutomationRule {
   ativa: boolean;
   titulo: string;
   descricao: string;
-  referencia: 'checkin' | 'checkout';
+  referencia: 'inicio' | 'fim';
   direcao: 'antes' | 'depois';
   dias: number;
   horario: string;

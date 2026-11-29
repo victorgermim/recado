@@ -22,11 +22,11 @@ describe('web/lib/brand (white label)', () => {
   it('usa nome, cor e logo do ambiente', () => {
     expect(
       resolveBrand({
-        NEXT_PUBLIC_BRAND_NAME: '  Hotel Modelo ',
+        NEXT_PUBLIC_BRAND_NAME: '  Academia Modelo ',
         NEXT_PUBLIC_BRAND_COLOR: 'fc0',
         NEXT_PUBLIC_BRAND_LOGO_URL: '/marca/logo.svg',
       })
-    ).toEqual({ nome: 'Hotel Modelo', cor: '#ffcc00', corTexto: '#000000', logoUrl: '/marca/logo.svg' });
+    ).toEqual({ nome: 'Academia Modelo', cor: '#ffcc00', corTexto: '#000000', logoUrl: '/marca/logo.svg' });
   });
 
   it('normaliza cores hexadecimais e recusa o resto', () => {

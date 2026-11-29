@@ -272,7 +272,7 @@ function TemplateModal({
   }) => Promise<void>;
 }) {
   const isEditing = Boolean(initial);
-  const [titulo, setTitulo] = useState(initial?.titulo ?? 'Aviso de embarque no hotel');
+  const [titulo, setTitulo] = useState(initial?.titulo ?? 'Aviso de horário na unidade');
   const [categoria, setCategoria] = useState<'OPERACIONAL' | 'COMERCIAL'>(
     initial?.categoria === 'COMERCIAL' ? 'COMERCIAL' : 'OPERACIONAL'
   );
@@ -281,7 +281,7 @@ function TemplateModal({
       `Oi, {{1}}! Tudo bem? Aqui é da recepção da *{{2}}* 🛎️\n\nSeu quarto fica pronto às *{{3}}*. Qualquer dúvida é só responder aqui!`
   );
   const [vars, setVars] = useState<string[]>(
-    initial?.variaveis ?? ['nome', 'hotel', 'horario']
+    initial?.variaveis ?? ['nome', 'unidade', 'horario']
   );
   const [saving, setSaving] = useState(false);
 
@@ -341,7 +341,7 @@ function TemplateModal({
               <input
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex.: Lembrete de check-out"
+                placeholder="Ex.: Lembrete de fim do período"
               />
             </label>
 
@@ -351,7 +351,7 @@ function TemplateModal({
                 value={categoria}
                 onChange={(val) => setCategoria(val as 'OPERACIONAL' | 'COMERCIAL')}
                 options={[
-                  { value: 'OPERACIONAL', label: 'Operacional e avisos (reserva, check-in, serviços)' },
+                  { value: 'OPERACIONAL', label: 'Operacional e avisos (agendamento, confirmação, serviços)' },
                   { value: 'COMERCIAL', label: 'Relacionamento e pesquisa (volte sempre, avaliação)' },
                 ]}
               />
@@ -362,9 +362,9 @@ function TemplateModal({
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {[
                   ['nome', '+ Nome'],
-                  ['hotel', '+ Hotel'],
-                  ['checkin', '+ Check-in'],
-                  ['checkout', '+ Check-out'],
+                  ['unidade', '+ Unidade'],
+                  ['inicio', '+ Início'],
+                  ['fim', '+ Fim'],
                   ['data', '+ Data'],
                   ['horario', '+ Horário'],
                   ['passeio', '+ Serviço'],
@@ -401,7 +401,7 @@ function TemplateModal({
                   }
                   options={[
                     { value: '', label: '— preencher com —' },
-                    ...['nome', 'hotel', 'checkin', 'checkout', 'data', 'horario', 'passeio', 'voo'].map(
+                    ...['nome', 'unidade', 'inicio', 'fim', 'data', 'horario', 'passeio', 'voo'].map(
                       (opt) => ({ value: opt, label: opt })
                     ),
                   ]}

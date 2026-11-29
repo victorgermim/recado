@@ -299,7 +299,7 @@ export default function ClientesPage() {
     <div className="tela">
       <PageHeader
         titulo="Clientes"
-        sub="Cada telefone das listas vira um cliente, com as estadias e todas as mensagens. Complete o cadastro quando precisar."
+        sub="Cada telefone das listas vira um cliente, com os atendimentos e todas as mensagens. Complete o cadastro quando precisar."
         acoes={
           <button type="button" className="btn" onClick={() => setNovoAberto(true)}>
             + Novo cliente
@@ -383,7 +383,7 @@ export default function ClientesPage() {
               <thead>
                 <tr>
                   <th>Cliente</th>
-                  <th>Última estadia</th>
+                  <th>Último atendimento</th>
                   <th>Próximo envio</th>
                   <th>Agência / operadora</th>
                 </tr>
@@ -410,12 +410,12 @@ export default function ClientesPage() {
                     <td>
                       {c.ultimaReserva ? (
                         <>
-                          {c.ultimaReserva.hotel || '—'}
+                          {c.ultimaReserva.unidade || '—'}
                           <br />
                           <small className="muted">
-                            {formatIsoDay(c.ultimaReserva.checkin)}
-                            {c.ultimaReserva.checkout ? ` → ${formatIsoDay(c.ultimaReserva.checkout)}` : ''}
-                            {c.reservas > 1 ? ` · ${c.reservas} estadias` : ''}
+                            {formatIsoDay(c.ultimaReserva.inicio)}
+                            {c.ultimaReserva.fim ? ` → ${formatIsoDay(c.ultimaReserva.fim)}` : ''}
+                            {c.reservas > 1 ? ` · ${c.reservas} atendimentos` : ''}
                           </small>
                         </>
                       ) : (

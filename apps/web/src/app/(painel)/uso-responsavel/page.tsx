@@ -10,12 +10,12 @@ const COMPROMISSOS = [
   {
     titulo: 'Só para quem é seu cliente',
     texto:
-      'Hóspedes e clientes com reserva ou atendimento, que deram o telefone para receber avisos sobre o próprio serviço. Nada de listas compradas ou contatos frios.',
+      'Clientes com agendamento, matrícula ou reserva, que deram o telefone para receber avisos sobre o próprio serviço. Nada de listas compradas ou contatos frios.',
   },
   {
     titulo: 'Só mensagem transacional',
     texto:
-      'Confirmação de reserva, informações da chegada, lembretes da estadia e um volte sempre pós-estadia. Promoção em massa não é o propósito do sistema.',
+      'Confirmação do agendamento, lembrete antes do atendimento, acompanhamento durante o período e um volte sempre depois. Promoção em massa não é o propósito do sistema.',
   },
   {
     titulo: 'Opt-out sempre respeitado',
@@ -50,7 +50,7 @@ const GARANTIAS = [
   {
     titulo: 'Melhor atrasada do que em dobro',
     texto:
-      'Se a conexão cai no passo final, a mensagem fica como "Verificar" e nunca é reenviada sozinha. Duplicatas da mesma estadia são apontadas antes de agendar.',
+      'Se a conexão cai no passo final, a mensagem fica como "Verificar" e nunca é reenviada sozinha. Duplicatas do mesmo atendimento são apontadas antes de agendar.',
   },
   {
     titulo: 'Para sozinho quando algo dá errado',

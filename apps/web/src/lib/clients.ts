@@ -5,9 +5,9 @@ import type { CampaignSummary } from './campaigns';
 export interface Reserva {
   id: string;
   nomePassageiro: string;
-  hotel?: string;
-  checkin?: string;
-  checkout?: string;
+  unidade?: string;
+  inicio?: string;
+  fim?: string;
   horario?: string;
   passeio?: string;
   voo?: string;
@@ -155,9 +155,9 @@ export function enviarMensagemIndividual(telefone: string, dados: EnvioIndividua
 export interface LinhaImportacao {
   nome: string;
   telefone: string;
-  hotel?: string;
-  checkin?: string;
-  checkout?: string;
+  unidade?: string;
+  inicio?: string;
+  fim?: string;
   horario?: string;
   passeio?: string;
   voo?: string;

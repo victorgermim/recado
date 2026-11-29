@@ -17,15 +17,15 @@ describe('web/lib/spreadsheet', () => {
   describe('validateSpreadsheetRows', () => {
     const sheet: ParsedSheet = {
       arquivo: 'teste.csv',
-      colunas: ['Cliente', 'WhatsApp', 'Hotel'],
+      colunas: ['Cliente', 'WhatsApp', 'Unidade'],
       linhas: [
-        { Cliente: 'Mariana Costa', WhatsApp: '(11) 90000-2100', Hotel: 'Pousada Exemplo' },
-        { Cliente: '', WhatsApp: '11 90000-2100', Hotel: 'Hotel Modelo' },
-        { Cliente: 'Carlos Fixo', WhatsApp: '73 3288-1234', Hotel: 'Hotel Modelo' },
-        { Cliente: 'Ana Curto', WhatsApp: '12345', Hotel: '' },
+        { Cliente: 'Mariana Costa', WhatsApp: '(11) 90000-2100', Unidade: 'Clínica Exemplo' },
+        { Cliente: '', WhatsApp: '11 90000-2100', Unidade: 'Academia Modelo' },
+        { Cliente: 'Carlos Fixo', WhatsApp: '73 3288-1234', Unidade: 'Academia Modelo' },
+        { Cliente: 'Ana Curto', WhatsApp: '12345', Unidade: '' },
       ],
     };
-    const columnMap = { nome: 'Cliente', telefone: 'WhatsApp', hotel: 'Hotel' };
+    const columnMap = { nome: 'Cliente', telefone: 'WhatsApp', unidade: 'Unidade' };
 
     it('detecta nome ausente, duplicidade de telefone, número inválido e aviso de fixo', () => {
       const rows = validateSpreadsheetRows(sheet, columnMap, {}, new Set());
@@ -61,53 +61,53 @@ describe('web/lib/spreadsheet', () => {
 
   describe('parseSpreadsheetFile', () => {
     it('faz parse de CSV separado por ponto e vírgula com BOM UTF-8 e sem quebra final', async () => {
-      const csv = '\uFEFFNome;WhatsApp;;Check-in\r\nJoão Silva;11999887766;extra;28/11/2026';
+      const csv = '\uFEFFNome;WhatsApp;;Início\r\nJoão Silva;11999887766;extra;28/11/2026';
       const file = new File([csv], 'lista.csv', { type: 'text/csv' });
 
       const parsed = await parseSpreadsheetFile(file);
       expect(parsed.arquivo).toBe('lista.csv');
-      expect(parsed.colunas).toEqual(['Nome', 'WhatsApp', 'Coluna 3', 'Check-in']);
+      expect(parsed.colunas).toEqual(['Nome', 'WhatsApp', 'Coluna 3', 'Início']);
       expect(parsed.linhas).toEqual([
         {
           Nome: 'João Silva',
           WhatsApp: '11999887766',
           'Coluna 3': 'extra',
-          'Check-in': '28/11/2026',
+          'Início': '28/11/2026',
         },
       ]);
     });
 
     it('faz parse de CSV separado por vírgula com aspas escapadas', async () => {
-      const csv = 'Nome,Hotel,WhatsApp\n"Maria ""Duda""","Hotel Sol, Mar",11988887777\n';
+      const csv = 'Nome,Unidade,WhatsApp\n"Maria ""Duda""","Studio Sol, Mar",11988887777\n';
       const file = new File([csv], 'virgula.csv', { type: 'text/csv' });
 
       const parsed = await parseSpreadsheetFile(file);
       expect(parsed.linhas).toEqual([
         {
           Nome: 'Maria "Duda"',
-          Hotel: 'Hotel Sol, Mar',
+          Unidade: 'Studio Sol, Mar',
           WhatsApp: '11988887777',
         },
       ]);
     });
 
     it('faz fallback para windows-1252 quando CSV possui bytes não-UTF8', async () => {
-      // "Nome;Hotel\nJoão;Estação" em latin1/windows-1252 (ã = 0xE3, ç = 0xE7)
+      // "Nome;Local\nJoão;Estação" em latin1/windows-1252 (ã = 0xE3, ç = 0xE7)
       const bytes = new Uint8Array([
-        0x4e, 0x6f, 0x6d, 0x65, 0x3b, 0x48, 0x6f, 0x74, 0x65, 0x6c, 0x0a,
+        0x4e, 0x6f, 0x6d, 0x65, 0x3b, 0x4c, 0x6f, 0x63, 0x61, 0x6c, 0x0a,
         0x4a, 0x6f, 0xe3, 0x6f, 0x3b, 0x45, 0x73, 0x74, 0x61, 0xe7, 0xe3, 0x6f,
       ]);
       const file = new File([bytes], 'latin1.csv', { type: 'text/csv' });
 
       const parsed = await parseSpreadsheetFile(file);
-      expect(parsed.linhas).toEqual([{ Nome: 'João', Hotel: 'Estação' }]);
+      expect(parsed.linhas).toEqual([{ Nome: 'João', Local: 'Estação' }]);
     });
 
     it('faz parse local de arquivo .xlsx binário', async () => {
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([
-        ['Cliente', 'WhatsApp', 'Hotel'],
-        ['Helena XLSX', '(11) 90000-0114', 'Hotel Modelo'],
+        ['Cliente', 'WhatsApp', 'Unidade'],
+        ['Helena XLSX', '(11) 90000-0114', 'Academia Modelo'],
         ['', '', ''],
       ]);
       XLSX.utils.book_append_sheet(wb, ws, 'Lista');
@@ -118,9 +118,9 @@ describe('web/lib/spreadsheet', () => {
 
       const parsed = await parseSpreadsheetFile(file);
       expect(parsed.arquivo).toBe('grupo.xlsx');
-      expect(parsed.colunas).toEqual(['Cliente', 'WhatsApp', 'Hotel']);
+      expect(parsed.colunas).toEqual(['Cliente', 'WhatsApp', 'Unidade']);
       expect(parsed.linhas).toEqual([
-        { Cliente: 'Helena XLSX', WhatsApp: '(11) 90000-0114', Hotel: 'Hotel Modelo' },
+        { Cliente: 'Helena XLSX', WhatsApp: '(11) 90000-0114', Unidade: 'Academia Modelo' },
       ]);
     });
 
@@ -184,8 +184,8 @@ describe('web/lib/spreadsheet', () => {
     });
 
     it('converte lista .txt (tabulação) localmente e gera CSV conferido para download', async () => {
-      const tsv = ['Nome', 'Telefone', 'Hotel', 'Check-in', 'Check-out'].join('\t') + '\r\n' +
-        ['ana exemplo', '+55 11 90000-0001', 'Pousada Exemplo', '26/11/2026', '30/11/2026'].join('\t');
+      const tsv = ['Nome', 'Telefone', 'Unidade', 'Início', 'Fim'].join('\t') + '\r\n' +
+        ['ana exemplo', '+55 11 90000-0001', 'Clínica Exemplo', '26/11/2026', '30/11/2026'].join('\t');
       const file = new File([tsv], '26.11.2026 lista.txt', { type: 'text/plain' });
       const parsed = await parseSpreadsheetFile(file);
       expect(parsed.linhas).toHaveLength(1);
@@ -193,14 +193,14 @@ describe('web/lib/spreadsheet', () => {
       const colMap = {
         nome: 'Nome',
         telefone: 'Telefone',
-        hotel: 'Hotel',
-        checkin: 'Check-in',
-        checkout: 'Check-out',
+        unidade: 'Unidade',
+        inicio: 'Início',
+        fim: 'Fim',
       };
       const validated = validateSpreadsheetRows(parsed, colMap, {}, new Set());
       const csvOut = buildCsvFromValidatedRows(validated, colMap);
-      expect(csvOut).toContain('nome;telefone;hotel;checkin;checkout');
-      expect(csvOut).toContain('ana exemplo;(11) 90000-0001;Pousada Exemplo;26/11/2026;30/11/2026');
+      expect(csvOut).toContain('nome;telefone;unidade;inicio;fim');
+      expect(csvOut).toContain('ana exemplo;(11) 90000-0001;Clínica Exemplo;26/11/2026;30/11/2026');
 
       // Download no navegador (com sufixo, 'todos' e nome vazio)
       vi.useFakeTimers();
@@ -227,12 +227,12 @@ describe('web/lib/spreadsheet', () => {
             { nome: 'Removido', telefone: '11900001122' },
           ],
         },
-        { nome: 'nome', telefone: 'ColunaInexistente', hotel: 'OutraInexistente' },
+        { nome: 'nome', telefone: 'ColunaInexistente', unidade: 'OutraInexistente' },
         { 1: { telefone: undefined as any } },
         new Set([2])
       );
       mixedValidated[0].valores = {} as any;
-      downloadValidatedRowsAsCsv('.txt', mixedValidated, { nome: 'nome', telefone: 'telefone', hotel: 'hotel' }, 'todos');
+      downloadValidatedRowsAsCsv('.txt', mixedValidated, { nome: 'nome', telefone: 'telefone', unidade: 'unidade' }, 'todos');
       expect(createdAnchor.download).toBe('clientes.csv');
       vi.runAllTimers();
       vi.useRealTimers();

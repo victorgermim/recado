@@ -362,16 +362,16 @@ export default function DisparoDetalhePage() {
         <ChannelBadge canal={campaign.canal ?? 'chatwoot'} />
         {numeroEscolhido && <span className="selo selo-enviado">Enviar por: {numeroEscolhido.nomeCaixa}</span>}
         {campaign.tipoAutomacao === 'boas_vindas' && (
-          <span className="selo selo-respondido">Automático · Pré-check-in</span>
+          <span className="selo selo-respondido">Automático · Antes do início</span>
         )}
         {campaign.tipoAutomacao === 'volte_sempre' && (
-          <span className="selo selo-lido">Automático · Pós-check-out</span>
+          <span className="selo selo-lido">Automático · Depois do fim</span>
         )}
         {campaign.tipoAutomacao === 'jornada' && (
           <span className="selo selo-respondido">Automático · Boas-vindas e volte sempre</span>
         )}
         <span className="muted">
-          {campaign.tipoAutomacao === 'jornada' ? 'Cada cliente na data do seu check-in/check-out' : tpl?.titulo ?? campaign.template}
+          {campaign.tipoAutomacao === 'jornada' ? 'Cada cliente nas datas de início e de fim' : tpl?.titulo ?? campaign.template}
         </span>
       </div>
 
@@ -547,7 +547,7 @@ export default function DisparoDetalhePage() {
                       <span className="avatar-pax">{getInitials(m.nome)}</span>
                       <div>
                         <strong>{m.nome}</strong>
-                        {(m.checkin || m.checkout || m.tipo) && (
+                        {(m.inicio || m.fim || m.tipo) && (
                           <small className="muted bloco">
                             {m.tipo === 'boas_vindas'
                               ? 'Boas-vindas'
@@ -555,12 +555,12 @@ export default function DisparoDetalhePage() {
                               ? 'Volte sempre'
                               : ''}
                             {(m.tipo === 'boas_vindas' || m.tipo === 'volte_sempre') &&
-                            (m.checkin || m.checkout)
+                            (m.inicio || m.fim)
                               ? ' · '
                               : ''}
-                            {m.checkin ? `In ${m.checkin.slice(0, 5)}` : ''}
-                            {m.checkin && m.checkout ? ' · ' : ''}
-                            {m.checkout ? `Out ${m.checkout.slice(0, 5)}` : ''}
+                            {m.inicio ? `Início ${m.inicio.slice(0, 5)}` : ''}
+                            {m.inicio && m.fim ? ' · ' : ''}
+                            {m.fim ? `Fim ${m.fim.slice(0, 5)}` : ''}
                           </small>
                         )}
                       </div>

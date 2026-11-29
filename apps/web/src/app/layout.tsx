@@ -19,7 +19,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: brand.nome,
-  description: `${brand.nome}: mensagens transacionais para hóspedes e clientes, com opt-out respeitado.`,
+  description: `${brand.nome}: mensagens transacionais para clientes de quem atende por agendamento, com opt-out respeitado.`,
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
     shortcut: '/icon.svg',

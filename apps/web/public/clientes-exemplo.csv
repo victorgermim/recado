@@ -1,15 +1,15 @@
-nome;telefone;hotel;checkin;checkout;horario;passeio;voo
-Ana Exemplo;(11) 90000-0101;Pousada Exemplo;28/11/2026;03/12/2026;14:30;Café da manhã incluso;G3 1000
-Bruno Fictício;11 90000-0102;Hotel Modelo;28/11/2026;02/12/2026;15:00;Massagem relaxante;AD 2000
-Carla Teste;(11) 90000-0103;Pousada Exemplo;29/11/2026;04/12/2026;15:00;Café da manhã incluso;LA 3000
-Diego Modelo;(11) 3000-0104;Hotel Modelo;29/11/2026;05/12/2026;15:30;Passeio de barco;G3 1000
-Elisa Demonstração;(11) 90000-0105;;30/11/2026;05/12/2026;16:00;Jantar especial;AD 2000
-Fábio Exemplo;(11) 90000-0101;Pousada Exemplo;30/11/2026;06/12/2026;16:00;Massagem relaxante;LA 3000
-Gabriela Teste;(11) 90000-0107;Hotel Modelo;30/11/2026;04/12/2026;16:30;Café da manhã incluso;G3 1002
-Heitor Fictício;(11) 9000-01;Pousada Exemplo;01/12/2026;06/12/2026;16:30;Passeio de barco;LA 3000
-Isabela Modelo;(11) 90000-0109;Hotel Modelo;01/12/2026;07/12/2026;17:00;Jantar especial;AD 2000
-João Exemplo;(11) 90000-0110;Pousada Exemplo;02/12/2026;07/12/2026;17:00;Massagem relaxante;G3 1000
-;(11) 90000-0111;Hotel Modelo;02/12/2026;08/12/2026;17:30;Passeio de barco;LA 3000
-Karina Teste;5511900000112;Pousada Exemplo;03/12/2026;08/12/2026;17:30;Café da manhã incluso;AD 2000
-Lucas Fictício;(11) 90000-0113;Hotel Modelo;03/12/2026;09/12/2026;18:00;Jantar especial;G3 1002
-Marina Modelo;(11) 90000-0114;Pousada Exemplo;04/12/2026;10/12/2026;18:00;Passeio de barco;LA 3000
+nome;telefone;unidade;inicio;fim;horario;servico
+Ana Exemplo;(11) 90000-0101;Clínica Exemplo;28/11/2026;03/12/2026;14:30;Avaliação inicial
+Bruno Fictício;11 90000-0102;Academia Modelo;28/11/2026;02/12/2026;15:00;Consulta de retorno
+Carla Teste;(11) 90000-0103;Clínica Exemplo;29/11/2026;04/12/2026;15:00;Avaliação inicial
+Diego Modelo;(11) 3000-0104;Academia Modelo;29/11/2026;05/12/2026;15:30;Aula experimental
+Elisa Demonstração;(11) 90000-0105;;30/11/2026;05/12/2026;16:00;Plano mensal
+Fábio Exemplo;(11) 90000-0101;Clínica Exemplo;30/11/2026;06/12/2026;16:00;Consulta de retorno
+Gabriela Teste;(11) 90000-0107;Academia Modelo;30/11/2026;04/12/2026;16:30;Avaliação inicial
+Heitor Fictício;(11) 9000-01;Clínica Exemplo;01/12/2026;06/12/2026;16:30;Aula experimental
+Isabela Modelo;(11) 90000-0109;Academia Modelo;01/12/2026;07/12/2026;17:00;Plano mensal
+João Exemplo;(11) 90000-0110;Clínica Exemplo;02/12/2026;07/12/2026;17:00;Consulta de retorno
+;(11) 90000-0111;Academia Modelo;02/12/2026;08/12/2026;17:30;Aula experimental
+Karina Teste;5511900000112;Clínica Exemplo;03/12/2026;08/12/2026;17:30;Avaliação inicial
+Lucas Fictício;(11) 90000-0113;Academia Modelo;03/12/2026;09/12/2026;18:00;Plano mensal
+Marina Modelo;(11) 90000-0114;Clínica Exemplo;04/12/2026;10/12/2026;18:00;Aula experimental

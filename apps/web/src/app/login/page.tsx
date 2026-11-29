@@ -63,10 +63,10 @@ export default function LoginPage() {
       <div className="login-container">
         <section className="login-vitrine" aria-label={`Sobre o ${brand.nome}`}>
           <div className="login-vitrine-topo">
-            <span className="login-badge">Hotelaria e serviços · mensagens transacionais</span>
-            <h2>Do check-in ao volte sempre, a mensagem certa na hora certa.</h2>
+            <span className="login-badge">Agendamentos e serviços · mensagens transacionais</span>
+            <h2>Da confirmação ao volte sempre, a mensagem certa na hora certa.</h2>
             <p>
-              Boas-vindas, lembretes da estadia e pós-estadia para quem é seu cliente, com opt-out
+              Confirmação, lembretes e pós-atendimento para quem é seu cliente, com opt-out
               respeitado e as respostas caindo direto no atendimento da equipe.
             </p>
           </div>
@@ -92,8 +92,8 @@ export default function LoginPage() {
                 </svg>
               </span>
               <div>
-                <strong>Jornada de Check-in e Check-out</strong>
-                <small>Boas-vindas antes da chegada e volte sempre depois da saída, agendados sozinhos.</small>
+                <strong>Jornada de Início e Fim</strong>
+                <small>Confirmação antes do início e volte sempre depois do fim, agendados sozinhos.</small>
               </div>
             </li>
             <li>

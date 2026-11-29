@@ -42,7 +42,7 @@ function isoToBr(iso?: string) {
   return `${d}/${m}/${y}`;
 }
 
-/** Mensagem nova só para este cliente: variáveis já vêm do cadastro e da última estadia. */
+/** Mensagem nova só para este cliente: variáveis já vêm do cadastro e do último atendimento. */
 function NovaMensagem({
   cliente,
   reserva,
@@ -77,9 +77,9 @@ function NovaMensagem({
         ? buildTemplateVariables(
             {
               nome: cliente.nome ?? reserva?.nomePassageiro,
-              hotel: reserva?.hotel,
-              checkin: isoToBr(reserva?.checkin),
-              checkout: isoToBr(reserva?.checkout),
+              unidade: reserva?.unidade,
+              inicio: isoToBr(reserva?.inicio),
+              fim: isoToBr(reserva?.fim),
               horario: reserva?.horario,
               passeio: reserva?.passeio,
               voo: reserva?.voo,
@@ -421,17 +421,17 @@ export default function ClientePage() {
           />
 
           <section className="cartao">
-            <h2>Estadias ({reservas.length})</h2>
+            <h2>Atendimentos ({reservas.length})</h2>
             {reservas.length === 0 ? (
-              <p className="muted">Nenhuma estadia registrada.</p>
+              <p className="muted">Nenhum atendimento registrado.</p>
             ) : (
               <table className="tabela">
                 <thead>
                   <tr>
                     <th>Cliente</th>
-                    <th>Hotel</th>
-                    <th>Check-in</th>
-                    <th>Check-out</th>
+                    <th>Unidade</th>
+                    <th>Início</th>
+                    <th>Fim</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -446,9 +446,9 @@ export default function ClientePage() {
                           </>
                         )}
                       </td>
-                      <td>{r.hotel || '—'}</td>
-                      <td>{formatIsoDay(r.checkin)}</td>
-                      <td>{formatIsoDay(r.checkout)}</td>
+                      <td>{r.unidade || '—'}</td>
+                      <td>{formatIsoDay(r.inicio)}</td>
+                      <td>{formatIsoDay(r.fim)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -11,7 +11,7 @@ const formatBr = (ms: number) => {
 
 /**
  * Lista de exemplo sempre no futuro: desloca todas as datas pelo mesmo número de dias para que o
- * primeiro check-in caia `diasAFrente` dias depois de hoje, mantendo a distância entre as datas de
+ * primeiro início caia `diasAFrente` dias depois de hoje, mantendo a distância entre as datas de
  * cada cliente. Sem isso, a lista (e os testes que a usam) "vencia" depois das datas fixas.
  */
 export function shiftSampleDates(

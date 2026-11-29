@@ -26,8 +26,8 @@ export interface CampaignMessageItem {
   nome: string;
   telefone: string;
   variaveis: string[];
-  checkin?: string;
-  checkout?: string;
+  inicio?: string;
+  fim?: string;
   agendadaPara?: number;
   /** Modelo/texto próprios da mensagem (listas com boas-vindas e volte-sempre juntos). */
   template?: string;

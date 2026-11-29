@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { sampleFileName, shiftSampleDates } from '../lib/sample';
 
 const CSV = [
-  'nome;telefone;checkin;checkout;horario',
+  'nome;telefone;inicio;fim;horario',
   'Ana;(11) 90000-0101;28/11/2026;03/12/2026;14:30',
   'Bia;(11) 90000-0103;30/11/2026;04/12/2026;15:00',
 ].join('\n');
 
 describe('web/lib/sample', () => {
-  it('desloca a lista para o primeiro check-in cair 3 dias à frente, mantendo as distâncias', () => {
+  it('desloca a lista para o primeiro início cair 3 dias à frente, mantendo as distâncias', () => {
     const hoje = new Date(2027, 0, 30, 15, 45); // 30/01/2027, à tarde
     const { texto, inicio, fim } = shiftSampleDates(CSV, hoje);
     expect(texto).toContain('Ana;(11) 90000-0101;02/02/2027;07/02/2027;14:30');
