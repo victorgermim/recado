@@ -77,7 +77,7 @@ test.describe('Automações e Mensagens Prontas', () => {
     page,
     request,
   }) => {
-    const uniqueTitle = `[E2E] Oferta Passeio de barco ${Date.now()}`;
+    const uniqueTitle = `[E2E] Oferta Aula experimental ${Date.now()}`;
     const token = await getAuthToken(request);
 
     await loginAsAdmin(page);
@@ -103,7 +103,7 @@ test.describe('Automações e Mensagens Prontas', () => {
       await saveBtn.click();
       await expect(modal).toBeHidden();
 
-      // Filtra aba "Passeios e pesquisa" e encontra o template criado
+      // Filtra aba "Relacionamento e pesquisa" e encontra o template criado
       await page.getByRole('button', { name: /Relacionamento e pesquisa/i }).click();
       await expect(page.locator('.tpl-cartao', { hasText: uniqueTitle })).toBeVisible();
     } finally {

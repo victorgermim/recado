@@ -22,8 +22,8 @@ test.describe('Clientes e duplicatas', () => {
           unidade: 'Clínica Exemplo',
           inicio: '10/01/2099',
           fim: '15/01/2099',
-          voo: 'G3 1450',
-          extras: { Agência: 'Operadora E2E' },
+          observacao: 'Sala 2',
+          extras: { Origem: 'Indicação E2E' },
         },
       ],
     };
@@ -44,7 +44,7 @@ test.describe('Clientes e duplicatas', () => {
       await page.getByRole('link', { name: nome }).click();
       await expect(page.locator('h1')).toHaveText(nome);
       await expect(page.getByText('Clínica Exemplo').filter({ visible: true }).first()).toBeVisible();
-      await expect(page.locator('label.campo', { hasText: 'Agência' }).locator('input')).toHaveValue('Operadora E2E');
+      await expect(page.locator('label.campo', { hasText: 'Origem do cliente' }).locator('input')).toHaveValue('Indicação E2E');
 
       await page.locator('label.campo', { hasText: 'Observações' }).locator('textarea').fill('Chega de cadeira de rodas');
       await page.getByRole('button', { name: 'Salvar cadastro' }).click();
@@ -63,7 +63,7 @@ test.describe('Clientes e duplicatas', () => {
       await expect(page.getByText('Mensagem na fila, à frente das demais')).toBeVisible();
 
       await page.goto('/clientes');
-      await page.getByLabel('Filtrar por agência').fill('Operadora E2E');
+      await page.getByLabel('Filtrar por origem').fill('Indicação E2E');
       await expect(page.getByRole('link', { name: nome })).toBeVisible();
 
       // Tela do envio de jornada: como o Volte sempre já foi adiantado na ficha, só Boas-vindas segue agendada.
@@ -93,10 +93,10 @@ test.describe('Clientes e duplicatas', () => {
     const modal = page.getByRole('dialog');
     await modal.locator('label.campo', { hasText: 'Nome *' }).locator('input').fill(nome);
     await modal.locator('label.campo', { hasText: 'WhatsApp *' }).locator('input').fill(fone);
-    await modal.locator('label.campo', { hasText: 'Agência' }).locator('input').fill('Balcão Porto');
+    await modal.locator('label.campo', { hasText: 'Origem do cliente' }).locator('input').fill('Balcão Porto');
     await modal.getByRole('button', { name: 'Cadastrar e abrir ficha' }).click();
 
     await expect(page.locator('h1')).toHaveText(nome);
-    await expect(page.locator('label.campo', { hasText: 'Agência' }).locator('input')).toHaveValue('Balcão Porto');
+    await expect(page.locator('label.campo', { hasText: 'Origem do cliente' }).locator('input')).toHaveValue('Balcão Porto');
   });
 });

@@ -6,7 +6,7 @@ test.describe('Permissões, senha e cancelamento', () => {
   test('operador não vê configurações de admin e troca a própria senha', async ({ page }) => {
     const email = `op.perm.${Date.now()}@exemplo.com`;
     try {
-      await criarUsuarioNoBanco({ name: 'Operadora Permissões', email, password: 'senha-inicial-1' });
+      await criarUsuarioNoBanco({ name: 'Atendente Permissões', email, password: 'senha-inicial-1' });
 
       await page.goto('/login');
       await page.getByLabel('E-mail da equipe').fill(email);

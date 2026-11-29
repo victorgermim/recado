@@ -101,7 +101,7 @@ test.describe('Dashboard, detalhes e navegação', () => {
             {
               nome: 'Cliente Agendado E2E',
               telefone: '5511999112233',
-              variaveis: ['Cliente', 'Clínica Porto', '28/11', 'G3 1450'],
+              variaveis: ['Cliente', 'Clínica Porto', '28/11', 'Sala 2'],
               inicio: '28/11/2026',
               fim: '03/12/2026',
               agendadaPara: futureTs,
