@@ -32,7 +32,7 @@ describe('web/lib/clients', () => {
   it('lista clientes só com os filtros preenchidos', async () => {
     const fetchMock = stubFetchJson({ clientes: [] });
     await fetchClientes();
-    await fetchClientes({ q: ' ana ', etiqueta: '', agencia: undefined, page: 2, limit: 25 });
+    await fetchClientes({ q: ' ana ', etiqueta: '', origemCliente: undefined, page: 2, limit: 25 });
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
       `${BASE}/contacts`,
       `${BASE}/contacts?q=ana&page=2&limit=25`,

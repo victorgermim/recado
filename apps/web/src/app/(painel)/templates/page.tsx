@@ -367,8 +367,8 @@ function TemplateModal({
                   ['fim', '+ Fim'],
                   ['data', '+ Data'],
                   ['horario', '+ Horário'],
-                  ['passeio', '+ Serviço'],
-                  ['voo', '+ Voo'],
+                  ['servico', '+ Serviço'],
+                  ['observacao', '+ Observação'],
                 ].map(([key, label]) => (
                   <button
                     key={key}
@@ -401,7 +401,7 @@ function TemplateModal({
                   }
                   options={[
                     { value: '', label: '— preencher com —' },
-                    ...['nome', 'unidade', 'inicio', 'fim', 'data', 'horario', 'passeio', 'voo'].map(
+                    ...['nome', 'unidade', 'inicio', 'fim', 'data', 'horario', 'servico', 'observacao'].map(
                       (opt) => ({ value: opt, label: opt })
                     ),
                   ]}

@@ -56,7 +56,6 @@ function formatDurationEstimate(seconds: number): string {
 function buildAutoVariables(row: ValidatedRow, variables: string[]): string[] {
   return variables.map((v) => {
     if (v === 'nome') return (row.valores.nome ?? '').trim().split(/\s+/)[0] || '';
-    if (v === 'servico') return row.valores.passeio ?? '';
     return row.valores[v] ?? '';
   });
 }
@@ -201,8 +200,8 @@ export default function NovoDisparoPage() {
         inicio: row.valores.inicio || undefined,
         fim: row.valores.fim || undefined,
         horario: row.valores.horario || undefined,
-        passeio: row.valores.passeio || undefined,
-        voo: row.valores.voo || undefined,
+        servico: row.valores.servico || undefined,
+        observacao: row.valores.observacao || undefined,
         extras,
         ...(sendMode === 'unico' ? { variaveis: resolveRowVariables(row) } : {}),
       };
@@ -317,7 +316,7 @@ export default function NovoDisparoPage() {
         return;
       }
       const matchCol = SPREADSHEET_COLUMNS.find(
-        (c) => c.chave === v || (v === 'servico' && c.chave === 'passeio')
+        (c) => c.chave === v
       );
       nextMap[idx] = matchCol ? matchCol.chave : '';
     });

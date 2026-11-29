@@ -24,9 +24,9 @@ export default function AutomacaoPage() {
       if (v === 'unidade') return 'Clínica Exemplo';
       if (v === 'inicio') return '28/11/2026';
       if (v === 'fim') return '03/12/2026';
-      if (v === 'voo') return 'G3 1450';
+      if (v === 'observacao') return 'Sala 2';
       if (v === 'horario') return '14:30';
-      return 'Passeio de barco';
+      return 'Avaliação inicial';
     });
     return interpolateMessage(tpl.corpo, sampleVars);
   }

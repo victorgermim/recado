@@ -145,7 +145,7 @@ function NovoClienteModal({ onClose }: { onClose: () => void }) {
   const [telefone, setTelefone] = useState('');
   const [email, setEmail] = useState('');
   const [documento, setDocumento] = useState('');
-  const [agencia, setAgencia] = useState('');
+  const [origemCliente, setOrigemCliente] = useState('');
   const [etiquetas, setEtiquetas] = useState('');
   const [observacoes, setObservacoes] = useState('');
   const [erro, setErro] = useState('');
@@ -165,7 +165,7 @@ function NovoClienteModal({ onClose }: { onClose: () => void }) {
         telefone,
         email: email.trim() || undefined,
         documento: documento.trim() || undefined,
-        agencia: agencia.trim() || undefined,
+        origemCliente: origemCliente.trim() || undefined,
         etiquetas: etiquetas
           .split(',')
           .map((t) => t.trim())
@@ -230,8 +230,8 @@ function NovoClienteModal({ onClose }: { onClose: () => void }) {
             <input value={documento} onChange={(e) => setDocumento(e.target.value)} />
           </label>
           <label className="campo">
-            <span>Agência / operadora</span>
-            <input value={agencia} onChange={(e) => setAgencia(e.target.value)} placeholder="Reserva direta, Agência Exemplo…" />
+            <span>Origem do cliente</span>
+            <input value={origemCliente} onChange={(e) => setOrigemCliente(e.target.value)} placeholder="Indicação, site, Instagram…" />
           </label>
           <label className="campo">
             <span>Etiquetas (separadas por vírgula)</span>
@@ -261,7 +261,7 @@ export default function ClientesPage() {
   const [q, setQ] = useState('');
   const [busca, setBusca] = useState('');
   const [etiqueta, setEtiqueta] = useState('');
-  const [agencia, setAgencia] = useState('');
+  const [origemCliente, setOrigemCliente] = useState('');
   const [page, setPage] = useState(1);
   const [clientes, setClientes] = useState<ClienteResumo[]>([]);
   const [total, setTotal] = useState(0);
@@ -279,7 +279,7 @@ export default function ClientesPage() {
   useEffect(() => {
     let cancelado = false;
     setCarregando(true);
-    fetchClientes({ q: busca, etiqueta, agencia, page, limit: PAGE_SIZE })
+    fetchClientes({ q: busca, etiqueta, origemCliente, page, limit: PAGE_SIZE })
       .then((res) => {
         if (cancelado) return;
         setClientes(res.clientes);
@@ -291,7 +291,7 @@ export default function ClientesPage() {
     return () => {
       cancelado = true;
     };
-  }, [busca, etiqueta, agencia, page]);
+  }, [busca, etiqueta, origemCliente, page]);
 
   const paginas = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -322,13 +322,13 @@ export default function ClientesPage() {
             aria-label="Buscar clientes"
           />
           <input
-            placeholder="Filtrar por agência / operadora"
-            value={agencia}
+            placeholder="Filtrar por origem"
+            value={origemCliente}
             onChange={(e) => {
-              setAgencia(e.target.value.trim());
+              setOrigemCliente(e.target.value.trim());
               setPage(1);
             }}
-            aria-label="Filtrar por agência"
+            aria-label="Filtrar por origem"
           />
           <span className="muted">
             {total} {total === 1 ? 'cliente' : 'clientes'}
@@ -347,20 +347,20 @@ export default function ClientesPage() {
           <EmptyState
             titulo="Nenhum cliente encontrado"
             descricao={
-              busca || agencia
+              busca || origemCliente
                 ? 'Nenhum cliente corresponde aos filtros aplicados.'
                 : 'Cadastre um cliente agora ou suba uma lista pelo Novo envio.'
             }
             acao={
               <div className="linha-acoes">
-                {(busca || agencia) && (
+                {(busca || origemCliente) && (
                   <button
                     type="button"
                     className="btn-sec"
                     onClick={() => {
                       setQ('');
                       setBusca('');
-                      setAgencia('');
+                      setOrigemCliente('');
                       setEtiqueta('');
                       setPage(1);
                     }}
@@ -385,7 +385,7 @@ export default function ClientesPage() {
                   <th>Cliente</th>
                   <th>Último atendimento</th>
                   <th>Próximo envio</th>
-                  <th>Agência / operadora</th>
+                  <th>Origem</th>
                 </tr>
               </thead>
               <tbody>
@@ -435,8 +435,8 @@ export default function ClientesPage() {
                       )}
                     </td>
                     <td>
-                      {c.agencia ? (
-                        <span className="selo selo-neutro">{c.agencia}</span>
+                      {c.origemCliente ? (
+                        <span className="selo selo-neutro">{c.origemCliente}</span>
                       ) : (
                         <span className="muted">—</span>
                       )}

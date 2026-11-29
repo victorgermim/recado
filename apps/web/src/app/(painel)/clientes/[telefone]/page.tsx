@@ -76,13 +76,13 @@ function NovaMensagem({
       t
         ? buildTemplateVariables(
             {
-              nome: cliente.nome ?? reserva?.nomePassageiro,
+              nome: cliente.nome ?? reserva?.nomeCliente,
               unidade: reserva?.unidade,
               inicio: isoToBr(reserva?.inicio),
               fim: isoToBr(reserva?.fim),
               horario: reserva?.horario,
-              passeio: reserva?.passeio,
-              voo: reserva?.voo,
+              servico: reserva?.servico,
+              observacao: reserva?.observacao,
             },
             t.variaveis
           )
@@ -190,7 +190,7 @@ interface Formulario {
   nome: string;
   email: string;
   documento: string;
-  agencia: string;
+  origemCliente: string;
   observacoes: string;
   etiquetas: string;
   camposExtras: Record<string, string>;
@@ -201,7 +201,7 @@ function toForm(c: Cliente): Formulario {
     nome: c.nome ?? '',
     email: c.email ?? '',
     documento: c.documento ?? '',
-    agencia: c.agencia ?? '',
+    origemCliente: c.origemCliente ?? '',
     observacoes: c.observacoes ?? '',
     etiquetas: c.etiquetas.join(', '),
     camposExtras: Object.fromEntries(
@@ -284,7 +284,7 @@ export default function ClientePage() {
       const { cliente: atualizado } = await updateCliente(telefone, {
         nome: form.nome,
         email: form.email,
-        agencia: form.agencia,
+        origemCliente: form.origemCliente,
         observacoes: form.observacoes,
         etiquetas: form.etiquetas
           .split(',')
@@ -353,8 +353,8 @@ export default function ClientePage() {
             {documentoBloqueado && <small className="muted">Só um administrador altera o documento.</small>}
           </label>
           <label className="campo">
-            <span>Agência / operadora</span>
-            <input {...campo('agencia')} />
+            <span>Origem do cliente</span>
+            <input {...campo('origemCliente')} />
           </label>
           {campos.map((c) => (
             <label key={c.id} className="campo">
@@ -438,11 +438,11 @@ export default function ClientePage() {
                   {reservas.map((r) => (
                     <tr key={r.id}>
                       <td>
-                        {r.nomePassageiro}
-                        {(r.voo || r.passeio) && (
+                        {r.nomeCliente}
+                        {(r.servico || r.observacao) && (
                           <>
                             <br />
-                            <small className="muted">{[r.voo, r.passeio].filter(Boolean).join(' · ')}</small>
+                            <small className="muted">{[r.servico, r.observacao].filter(Boolean).join(' · ')}</small>
                           </>
                         )}
                       </td>

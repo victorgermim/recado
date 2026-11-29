@@ -4,13 +4,13 @@ import type { CampaignSummary } from './campaigns';
 
 export interface Reserva {
   id: string;
-  nomePassageiro: string;
+  nomeCliente: string;
   unidade?: string;
   inicio?: string;
   fim?: string;
   horario?: string;
-  passeio?: string;
-  voo?: string;
+  servico?: string;
+  observacao?: string;
   dadosExtras: Record<string, string>;
   campanhaId?: string;
   criadaEm: number;
@@ -22,7 +22,7 @@ export interface Cliente {
   email?: string;
   /** Mascarado para quem não é admin. */
   documento?: string;
-  agencia?: string;
+  origemCliente?: string;
   observacoes?: string;
   etiquetas: string[];
   camposExtras: Record<string, string | number | null>;
@@ -68,7 +68,7 @@ export interface CampoCliente {
 export interface ClienteFiltros {
   q?: string;
   etiqueta?: string;
-  agencia?: string;
+  origemCliente?: string;
   page?: number;
   limit?: number;
 }
@@ -91,7 +91,7 @@ export function fetchCliente(telefone: string) {
 }
 
 export type ClienteEdicao = Partial<
-  Pick<Cliente, 'nome' | 'email' | 'documento' | 'agencia' | 'observacoes' | 'etiquetas' | 'camposExtras'>
+  Pick<Cliente, 'nome' | 'email' | 'documento' | 'origemCliente' | 'observacoes' | 'etiquetas' | 'camposExtras'>
 >;
 
 export type NovoClienteInput = { nome: string; telefone: string } & Omit<ClienteEdicao, 'nome'>;
@@ -159,8 +159,8 @@ export interface LinhaImportacao {
   inicio?: string;
   fim?: string;
   horario?: string;
-  passeio?: string;
-  voo?: string;
+  servico?: string;
+  observacao?: string;
   extras?: Record<string, string>;
   variaveis?: string[];
 }
