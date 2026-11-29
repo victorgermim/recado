@@ -30,8 +30,8 @@ export const importRowSchema = z.object({
   inicio: optionalText,
   fim: optionalText,
   horario: optionalText,
-  passeio: optionalText,
-  voo: optionalText,
+  servico: optionalText,
+  observacao: optionalText,
   /** Demais colunas da lista (nome da coluna -> valor). */
   extras: z.record(z.string(), z.string().max(2000)).optional(),
   /** Modo único: variáveis já mapeadas no assistente. */
@@ -115,21 +115,30 @@ function minMaxNumbers(values: number[]): { min: number; max: number } | null {
   return { min, max };
 }
 
-const CONTACT_FIELD_ALIASES: Record<string, 'email' | 'agencia' | 'documento'> = {
+/** Cabeçalhos antigos (listas de agências de turismo), aceitos por compatibilidade. */
+const CONTACT_FIELD_ALIASES_LEGADOS: Record<string, 'origemCliente'> = {
+  agencia: 'origemCliente',
+  operadora: 'origemCliente',
+  'agencia operadora': 'origemCliente',
+};
+
+const CONTACT_FIELD_ALIASES: Record<string, 'email' | 'origemCliente' | 'documento'> = {
   email: 'email',
   'e mail': 'email',
-  agencia: 'agencia',
-  operadora: 'agencia',
-  'agencia operadora': 'agencia',
+  origem: 'origemCliente',
+  'origem do cliente': 'origemCliente',
+  indicacao: 'origemCliente',
+  'como conheceu': 'origemCliente',
   cpf: 'documento',
   documento: 'documento',
   passaporte: 'documento',
   rg: 'documento',
+  ...CONTACT_FIELD_ALIASES_LEGADOS,
 };
 
-/** E-mail, agência e documento quando a lista traz essas colunas (vão para o cadastro do cliente). */
+/** E-mail, origem e documento quando a lista traz essas colunas (vão para o cadastro do cliente). */
 export function contactFieldsFromExtras(extras: Record<string, string> | undefined) {
-  const out: { email?: string; agencia?: string; documento?: string } = {};
+  const out: { email?: string; origemCliente?: string; documento?: string } = {};
   for (const [col, value] of Object.entries(extras ?? {})) {
     const field = CONTACT_FIELD_ALIASES[normalizeColumnHeader(col)];
     if (field && value.trim() && !out[field]) out[field] = value.trim();
@@ -388,7 +397,7 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
       // Clientes: toda linha válida da lista cria ou enriquece campos vazios (nunca sobrescreve edições).
       const mergedByPhone = new Map<
         string,
-        { telefone: string; nome: string; email?: string; agencia?: string; documento?: string }
+        { telefone: string; nome: string; email?: string; origemCliente?: string; documento?: string }
       >();
       for (const r of plan.rows) {
         const extraFields = contactFieldsFromExtras(r.dados.extras);
@@ -397,7 +406,7 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
           mergedByPhone.set(r.telefone, { telefone: r.telefone, nome: r.dados.nome, ...extraFields });
         } else {
           if (!cur.email && extraFields.email) cur.email = extraFields.email;
-          if (!cur.agencia && extraFields.agencia) cur.agencia = extraFields.agencia;
+          if (!cur.origemCliente && extraFields.origemCliente) cur.origemCliente = extraFields.origemCliente;
           if (!cur.documento && extraFields.documento) cur.documento = extraFields.documento;
         }
       }
@@ -405,19 +414,19 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
       for (let i = 0; i < contactRows.length; i += LOTE) {
         const lote = contactRows.slice(i, i + LOTE);
         await tx.$executeRaw`
-          INSERT INTO contacts (telefone, nome, email, agencia, documento, criado_em, atualizado_em)
-          SELECT t.telefone, t.nome, t.email, t.agencia, t.documento, ${now}, ${now}
+          INSERT INTO contacts (telefone, nome, email, origem_cliente, documento, criado_em, atualizado_em)
+          SELECT t.telefone, t.nome, t.email, t.origem_cliente, t.documento, ${now}, ${now}
           FROM unnest(
             ${lote.map((c) => c.telefone)}::text[],
             ${lote.map((c) => c.nome)}::text[],
             ${lote.map((c) => c.email ?? null)}::text[],
-            ${lote.map((c) => c.agencia ?? null)}::text[],
+            ${lote.map((c) => c.origemCliente ?? null)}::text[],
             ${lote.map((c) => c.documento ?? null)}::text[]
-          ) AS t(telefone, nome, email, agencia, documento)
+          ) AS t(telefone, nome, email, origem_cliente, documento)
           ON CONFLICT (telefone) DO UPDATE SET
             nome = COALESCE(contacts.nome, EXCLUDED.nome),
             email = COALESCE(contacts.email, EXCLUDED.email),
-            agencia = COALESCE(contacts.agencia, EXCLUDED.agencia),
+            origem_cliente = COALESCE(contacts.origem_cliente, EXCLUDED.origem_cliente),
             documento = COALESCE(contacts.documento, EXCLUDED.documento),
             atualizado_em = ${now}`;
       }
@@ -425,11 +434,11 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
       // Reservas: registra todos os atendimentos válidos da lista (inclusive acompanhantes da família).
       const existingReservas = await tx.reserva.findMany({
         where: { telefone: { in: phones } },
-        select: { id: true, telefone: true, inicio: true, fim: true, nomePassageiro: true },
+        select: { id: true, telefone: true, inicio: true, fim: true, nomeCliente: true },
       });
       const toIso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : '');
       const reservaIdByKey = new Map(
-        existingReservas.map((r) => [reservaKey(r.telefone, toIso(r.inicio), toIso(r.fim), r.nomePassageiro), r.id])
+        existingReservas.map((r) => [reservaKey(r.telefone, toIso(r.inicio), toIso(r.fim), r.nomeCliente), r.id])
       );
       const reservaIdByLinha = new Map<number, string>();
       const novasReservas: Array<Record<string, unknown>> = [];
@@ -444,13 +453,13 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
           novasReservas.push({
             id,
             telefone: r.telefone,
-            nomePassageiro: r.dados.nome,
+            nomeCliente: r.dados.nome,
             unidade: r.dados.unidade || null,
             inicio: isoToDate(inicioIso),
             fim: isoToDate(fimIso),
             horario: r.dados.horario || null,
-            passeio: r.dados.passeio || null,
-            voo: r.dados.voo || null,
+            servico: r.dados.servico || null,
+            observacao: r.dados.observacao || null,
             dadosExtras: r.dados.extras ?? {},
             campaignId,
             criadaEm: now,

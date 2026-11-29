@@ -139,7 +139,7 @@ CREATE TABLE "contacts" (
     "ultima_resposta_em" TIMESTAMPTZ(3),
     "email" TEXT,
     "documento" TEXT,
-    "agencia" TEXT,
+    "origem_cliente" TEXT,
     "observacoes" TEXT,
     "etiquetas" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "campos_extras" JSONB NOT NULL DEFAULT '{}',
@@ -153,13 +153,13 @@ CREATE TABLE "contacts" (
 CREATE TABLE "reservas" (
     "id" TEXT NOT NULL,
     "telefone" TEXT NOT NULL,
-    "nome_passageiro" TEXT NOT NULL,
+    "nome_cliente" TEXT NOT NULL,
     "unidade" TEXT,
     "inicio" DATE,
     "fim" DATE,
     "horario" TEXT,
-    "passeio" TEXT,
-    "voo" TEXT,
+    "servico" TEXT,
+    "observacao" TEXT,
     "dados_extras" JSONB NOT NULL DEFAULT '{}',
     "campaign_id" TEXT,
     "criada_em" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -262,7 +262,7 @@ CREATE INDEX "contacts_sender_id_idx" ON "contacts"("sender_id");
 CREATE INDEX "contacts_opt_out_idx" ON "contacts"("opt_out");
 
 -- CreateIndex
-CREATE INDEX "contacts_agencia_idx" ON "contacts"("agencia");
+CREATE INDEX "contacts_origem_cliente_idx" ON "contacts"("origem_cliente");
 
 -- CreateIndex
 CREATE INDEX "contacts_atualizado_em_idx" ON "contacts"("atualizado_em");

@@ -196,7 +196,7 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
     const mensagens = Array.from({ length: 6000 }, (_, i) => ({
       nome: `Cliente com nome comprido número ${i}`,
       telefone: `55739${String(90000000 + i)}`,
-      variaveis: [`Cliente ${i}`, 'Clínica Exemplo', '28/11/2026', 'G3 1450'],
+      variaveis: [`Cliente ${i}`, 'Clínica Exemplo', '28/11/2026', 'Sala 2'],
       inicio: '28/11/2026',
       fim: '03/12/2026',
     }));

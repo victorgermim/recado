@@ -49,7 +49,7 @@ ${RODAPE_SAIR}`,
     corpo: `Olá, {{1}}! Lembrete do seu agendamento: *{{2}}* no dia *{{3}}*, às *{{4}}*, na recepção da *{{5}}*.
 
 Pode responder *OK* para confirmar?`,
-    variaveis: ['nome', 'passeio', 'data', 'horario', 'unidade'],
+    variaveis: ['nome', 'servico', 'data', 'horario', 'unidade'],
   },
   {
     nome: 'lembrete_fim',
@@ -73,7 +73,7 @@ Se quiser renovar ou remarcar, fale com a recepção por aqui mesmo.`,
     corpo: `Olá, {{1}}! Um aviso da equipe: o horário de *{{2}}* mudou para *{{3}}*.
 
 Pode responder *OK* para confirmar que viu?`,
-    variaveis: ['nome', 'passeio', 'horario'],
+    variaveis: ['nome', 'servico', 'horario'],
   },
   {
     nome: 'acompanhamento',
@@ -185,7 +185,7 @@ const DEMO_VAR_DEFAULTS: Record<string, string> = {
   fim: '08/12/2026',
   data: '06/12',
   horario: '11:00',
-  passeio: 'Avaliação inicial',
+  servico: 'Avaliação inicial',
 };
 
 /** Telefone fictício da faixa +55 11 90000-xxxx (não pertence a ninguém). */
@@ -445,7 +445,7 @@ async function seedDemoClients(demos: ReturnType<typeof buildDemoCampaign>[]) {
         telefone: m.telefone,
         nome: m.nome,
         email: slugEmail(m.nome, m.telefone),
-        agencia: rand() < 0.6 ? 'Agendamento direto' : 'Indicação Exemplo',
+        origemCliente: rand() < 0.6 ? 'Agendamento direto' : 'Indicação Exemplo',
         senderId: m.senderId,
         ultimoEnvioEm: m.enviadaEm,
         ultimaRespostaEm: m.resposta ? m.atualizado : null,
@@ -454,7 +454,7 @@ async function seedDemoClients(demos: ReturnType<typeof buildDemoCampaign>[]) {
       reservas.push({
         id: `res-demo-${m.telefone}`,
         telefone: m.telefone,
-        nomePassageiro: m.nome,
+        nomeCliente: m.nome,
         unidade,
         inicio: new Date('2026-12-05T00:00:00Z'),
         fim: new Date('2026-12-08T00:00:00Z'),

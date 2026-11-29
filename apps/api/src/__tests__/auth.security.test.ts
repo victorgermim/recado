@@ -112,23 +112,23 @@ describe('segurança: login, senhas e permissões', () => {
     expect(semCorpo.statusCode).toBe(400);
     expect(semCorpo.json().error).toBeTruthy();
 
-    const ok = await patch({ name: '  Operadora Renomeada  ' });
+    const ok = await patch({ name: '  Atendente Renomeada  ' });
     expect(ok.statusCode).toBe(200);
     expect(ok.json().user).toEqual({
       id: opId,
-      name: 'Operadora Renomeada',
+      name: 'Atendente Renomeada',
       email: OP_EMAIL,
       role: 'operator',
       trocarSenha: false,
     });
-    expect((await prisma.user.findUnique({ where: { id: opId } }))?.name).toBe('Operadora Renomeada');
+    expect((await prisma.user.findUnique({ where: { id: opId } }))?.name).toBe('Atendente Renomeada');
 
     // O cookie novo já carrega o nome atualizado (o topo e a lateral leem da sessão).
     const cookie = String(ok.headers['set-cookie']);
     expect(cookie).toContain('HttpOnly');
     const novoToken = decodeURIComponent(cookie.split(';')[0].split('=').slice(1).join('='));
     const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: bearer(novoToken) });
-    expect(me.json().user.name).toBe('Operadora Renomeada');
+    expect(me.json().user.name).toBe('Atendente Renomeada');
   });
 
   it('senha esquecida: zerar a senha pelo banco derruba a sessão e a pessoa volta pela provisória', async () => {

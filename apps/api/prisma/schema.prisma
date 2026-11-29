@@ -183,7 +183,7 @@ model Contact {
   email                String?
   /// CPF/passaporte. Dado sensível: só admin vê completo.
   documento            String?
-  agencia              String?
+  origemCliente        String?             @map("origem_cliente")
   observacoes          String?             @db.Text
   etiquetas            String[]            @default([])
   /// Valores dos campos livres (chave de campos_cliente -> valor).
@@ -194,7 +194,7 @@ model Contact {
 
   @@index([senderId])
   @@index([optOut])
-  @@index([agencia])
+  @@index([origemCliente])
   @@index([atualizadoEm])
   // Busca ILIKE '%...%' rápida (pg_trgm); declarados aqui para o Prisma não tentar apagá-los.
   @@index([nome(ops: raw("gin_trgm_ops"))], type: Gin, map: "contacts_nome_trgm_idx")
@@ -208,13 +208,13 @@ model Reserva {
   id             String            @id
   telefone       String
   contato        Contact           @relation(fields: [telefone], references: [telefone], onDelete: Cascade)
-  nomePassageiro String            @map("nome_passageiro")
+  nomeCliente String            @map("nome_cliente")
   unidade          String?
   inicio        DateTime?         @db.Date
   fim       DateTime?         @db.Date
   horario        String?
-  passeio        String?
-  voo            String?
+  servico        String?
+  observacao            String?
   /// Demais colunas da lista (nome da coluna -> valor).
   dadosExtras    Json              @default("{}") @map("dados_extras")
   campaignId     String?           @map("campaign_id")

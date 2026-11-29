@@ -14,7 +14,7 @@ const optOutBodySchema = z.object({
 const listQuerySchema = z.object({
   q: z.string().trim().max(80).default(''),
   etiqueta: z.string().trim().max(60).default(''),
-  agencia: z.string().trim().max(120).default(''),
+  origemCliente: z.string().trim().max(120).default(''),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
@@ -25,7 +25,7 @@ const updateContactSchema = z.object({
   nome: optionalField(200),
   email: z.union([z.string().trim().email().max(200), z.literal('')]).nullable().optional(),
   documento: optionalField(40),
-  agencia: optionalField(120),
+  origemCliente: optionalField(120),
   observacoes: optionalField(5000),
   etiquetas: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
   camposExtras: z.record(z.string(), z.union([z.string().max(2000), z.number(), z.null()])).optional(),
@@ -82,7 +82,7 @@ function serializeContact(c: any, admin: boolean) {
     nome: c.nome ?? undefined,
     email: c.email ?? undefined,
     documento: (admin ? c.documento : maskDocument(c.documento)) ?? undefined,
-    agencia: c.agencia ?? undefined,
+    origemCliente: c.origemCliente ?? undefined,
     observacoes: c.observacoes ?? undefined,
     etiquetas: c.etiquetas,
     camposExtras: c.camposExtras,
@@ -114,13 +114,13 @@ function sanitizeReservaExtras(extras: unknown, admin: boolean): Record<string, 
 function serializeReserva(r: any, admin: boolean) {
   return {
     id: r.id,
-    nomePassageiro: r.nomePassageiro,
+    nomeCliente: r.nomeCliente,
     unidade: r.unidade ?? undefined,
     inicio: isoDay(r.inicio),
     fim: isoDay(r.fim),
     horario: r.horario ?? undefined,
-    passeio: r.passeio ?? undefined,
-    voo: r.voo ?? undefined,
+    servico: r.servico ?? undefined,
+    observacao: r.observacao ?? undefined,
     dadosExtras: sanitizeReservaExtras(r.dadosExtras, admin),
     campanhaId: r.campaignId ?? undefined,
     criadaEm: r.criadaEm.getTime(),
@@ -197,7 +197,7 @@ export async function contactsRoutes(app: FastifyInstance) {
   app.get('/api/contacts', { preHandler: requireAuth }, async (request, reply) => {
     const parsed = listQuerySchema.safeParse(request.query);
     if (!parsed.success) return reply.status(400).send({ error: 'Filtros inválidos.' });
-    const { q, etiqueta, agencia, page, limit } = parsed.data;
+    const { q, etiqueta, origemCliente, page, limit } = parsed.data;
     const digits = q.replace(/\D/g, '');
     const where = {
       ...(q
@@ -210,7 +210,7 @@ export async function contactsRoutes(app: FastifyInstance) {
           }
         : {}),
       ...(etiqueta ? { etiquetas: { has: etiqueta } } : {}),
-      ...(agencia ? { agencia: { equals: agencia, mode: 'insensitive' as const } } : {}),
+      ...(origemCliente ? { origemCliente: { equals: origemCliente, mode: 'insensitive' as const } } : {}),
     };
     const [contatos, total] = await Promise.all([
       prisma.contact.findMany({
@@ -283,7 +283,7 @@ export async function contactsRoutes(app: FastifyInstance) {
         nome: body.nome.trim(),
         email: emptyToNull(body.email) ?? null,
         documento: emptyToNull(body.documento) ?? null,
-        agencia: emptyToNull(body.agencia) ?? null,
+        origemCliente: emptyToNull(body.origemCliente) ?? null,
         observacoes: emptyToNull(body.observacoes) ?? null,
         etiquetas: body.etiquetas ? [...new Set(body.etiquetas)] : [],
         camposExtras: (extras.value ?? {}) as any,
@@ -356,7 +356,7 @@ export async function contactsRoutes(app: FastifyInstance) {
         nome: emptyToNull(body.nome),
         email: emptyToNull(body.email),
         documento: emptyToNull(body.documento),
-        agencia: emptyToNull(body.agencia),
+        origemCliente: emptyToNull(body.origemCliente),
         observacoes: emptyToNull(body.observacoes),
         etiquetas: body.etiquetas ? [...new Set(body.etiquetas)] : undefined,
         camposExtras: extras.value as any,
@@ -414,7 +414,7 @@ export async function contactsRoutes(app: FastifyInstance) {
                 optOutMensagem: null,
                 email: null,
                 documento: null,
-                agencia: null,
+                origemCliente: null,
                 observacoes: null,
                 etiquetas: [],
                 camposExtras: {},

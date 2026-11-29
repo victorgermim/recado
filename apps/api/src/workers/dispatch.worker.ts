@@ -698,7 +698,7 @@ export function resetMaintenanceSchedule() {
 
 /**
  * Envia, sem esperar, a manutenção que fala com o provedor (monitorar canais e sincronizar
- * status). Só uma por vez; devolve a que está em voo ou null se nada estava na hora.
+ * status). Só uma por vez; devolve a que está em andamento ou null se nada estava na hora.
  */
 export function triggerBackgroundMaintenance(now: Date, t = now.getTime()): Promise<void> | null {
   if (maintenanceInFlight) return maintenanceInFlight;

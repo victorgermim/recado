@@ -25,7 +25,7 @@ function linha(n: number, extra: Record<string, unknown> = {}) {
     unidade: 'Clínica Exemplo',
     inicio: '29/11/2099',
     fim: '03/12/2099',
-    voo: 'G3 1450',
+    observacao: 'Sala 2',
     ...extra,
   };
 }
@@ -117,7 +117,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
       nome: 'Lista novembro',
       origem: 'lista.csv',
       modo: 'jornada',
-      linhas: [linha(1, { extras: { 'E-mail': 'ana@x.com', Agência: 'Agência Exemplo', CPF: ' ', Quarto: '12' } }), linha(2)],
+      linhas: [linha(1, { extras: { 'E-mail': 'ana@x.com', Origem: 'Indicação Exemplo', CPF: ' ', Quarto: '12' } }), linha(2)],
     };
     const res = await importar(payload);
     expect(res.statusCode).toBe(201);
@@ -142,7 +142,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     expect(msgs.every((m) => m.reservaId)).toBe(true);
 
     const cliente = await prisma.contact.findUnique({ where: { telefone: TEL(1) }, include: { reservas: true } });
-    expect(cliente).toMatchObject({ nome: 'Cliente 1 Silva', email: 'ana@x.com', agencia: 'Agência Exemplo', documento: null });
+    expect(cliente).toMatchObject({ nome: 'Cliente 1 Silva', email: 'ana@x.com', origemCliente: 'Indicação Exemplo', documento: null });
     expect(cliente!.reservas).toHaveLength(1);
     expect(cliente!.reservas[0]).toMatchObject({ unidade: 'Clínica Exemplo', dadosExtras: expect.objectContaining({ Quarto: '12' }) });
 
@@ -181,8 +181,8 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
   });
 
   it('só conta como duplicata o que está na fila ou já saiu; lista sem datas só o que está na fila', async () => {
-    const base = { nome: 'Passeio', modo: 'unico', template: 'lembrete_servico' };
-    const semData = { nome: 'Ana', telefone: FMT(4), variaveis: ['Ana', 'Café da manhã', '08:00', 'Unidade'] };
+    const base = { nome: 'Avulso', modo: 'unico', template: 'lembrete_servico' };
+    const semData = { nome: 'Ana', telefone: FMT(4), variaveis: ['Ana', 'Avaliação inicial', '08:00', 'Unidade'] };
     const first = (await importar({ ...base, linhas: [semData] })).json().campanha;
     const msg = await prisma.campaignMessage.findFirstOrThrow({ where: { campaignId: first.id } });
 
@@ -318,10 +318,13 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     );
     expect(resDireto).toEqual({ campaignId: `c${Date.UTC(2099, 0, 1, 12)}`, clientes: 1, reservasNovas: 1 });
     expect(contactFieldsFromExtras(undefined)).toEqual({});
-    expect(contactFieldsFromExtras({ Operadora: 'Azul', agencia: 'Agência Exemplo', rg: '12' })).toEqual({
-      agencia: 'Azul',
+    expect(contactFieldsFromExtras({ 'Origem do cliente': 'Instagram', Indicação: 'Amiga', rg: '12' })).toEqual({
+      origemCliente: 'Instagram',
       documento: '12',
     });
+    // Cabeçalhos antigos continuam caindo na origem do cliente.
+    expect(contactFieldsFromExtras({ Agência: 'Azul' })).toEqual({ origemCliente: 'Azul' });
+    expect(contactFieldsFromExtras({ 'Agência_Operadora': 'Azul' })).toEqual({ origemCliente: 'Azul' });
 
     const spy = prisma.template.findMany;
     (prisma.template as any).findMany = async () => {
@@ -366,8 +369,8 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     // 1. Família no mesmo telefone com duplicatas='pular' (padrão): 2 reservas salvas, só 2 mensagens na fila.
     const familia = [
       linha(25),
-      linha(25, { nome: 'Esposa 25 Silva', extras: { Agência: 'Agência Exemplo', 'E-mail': 'familia25@x.com', CPF: '111.222.333-44' } }),
-      linha(25, { nome: 'Filho 25 Silva', extras: { Agência: 'Outra', 'E-mail': 'outro@x.com', CPF: '999' } }),
+      linha(25, { nome: 'Esposa 25 Silva', extras: { Origem: 'Indicação Exemplo', 'E-mail': 'familia25@x.com', CPF: '111.222.333-44' } }),
+      linha(25, { nome: 'Filho 25 Silva', extras: { Origem: 'Outra', 'E-mail': 'outro@x.com', CPF: '999' } }),
     ];
     const r1 = await importar({ nome: 'Família Padrão', modo: 'jornada', linhas: familia });
     expect(r1.statusCode).toBe(201);
@@ -380,7 +383,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     });
     expect(cli).toMatchObject({
       nome: 'Cliente 25 Silva',
-      agencia: 'Agência Exemplo',
+      origemCliente: 'Indicação Exemplo',
       email: 'familia25@x.com',
       documento: '111.222.333-44',
     });
@@ -424,7 +427,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
       unidade: 'Clínica Exemplo',
       inicio: '29/11/2099',
       fim: '03/12/2099',
-      voo: 'G3 1450',
+      observacao: 'Sala 2',
     }));
     try {
       const res = await importar({ nome: 'Lote 5k', modo: 'jornada', linhas: linhas5k });

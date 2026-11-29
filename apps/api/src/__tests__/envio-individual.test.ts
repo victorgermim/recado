@@ -83,11 +83,11 @@ describe('adiantar envio e mensagem individual', () => {
           create: [
             {
               id: 'ind-r1',
-              nomePassageiro: 'Ana Souza',
+              nomeCliente: 'Ana Souza',
               unidade: 'Clínica Exemplo',
               inicio: new Date('2026-12-10'),
               fim: new Date('2026-12-15'),
-              voo: 'G3 1450',
+              observacao: 'Sala 2',
             },
           ],
         },
@@ -120,7 +120,7 @@ describe('adiantar envio e mensagem individual', () => {
               id: 'ind-camp-0',
               nome: 'Outro',
               telefone: '5511977000009',
-              variaveis: ['Outro', 'Unidade', '10/12', 'G3'],
+              variaveis: ['Outro', 'Unidade', '10/12', 'Sala 3'],
               agendadaPara: new Date('2026-12-08T12:00:00Z'),
             },
             {

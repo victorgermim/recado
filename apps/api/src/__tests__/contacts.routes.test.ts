@@ -36,7 +36,7 @@ describe('cadastro de clientes e campos livres', () => {
     const login = (email: string, password: string) =>
       app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password } });
     adminToken = (await login('demo@exemplo.com', 'recado-demo')).json().token;
-    await criarUsuarioNoBanco({ name: 'Operadora Clientes', email: OP_EMAIL, password: 'senha-op-123' });
+    await criarUsuarioNoBanco({ name: 'Atendente Clientes', email: OP_EMAIL, password: 'senha-op-123' });
     opToken = (await login(OP_EMAIL, 'senha-op-123')).json().token;
   });
 
@@ -48,7 +48,7 @@ describe('cadastro de clientes e campos livres', () => {
         nome: 'Ana Souza',
         email: 'ana@exemplo.com',
         documento: '123.456.789-09',
-        agencia: 'Operadora Teste',
+        origemCliente: 'Site Teste',
         etiquetas: ['VIP'],
       },
     });
@@ -58,7 +58,7 @@ describe('cadastro de clientes e campos livres', () => {
         nome: 'Bruno Lima',
         ultimoEnvioEm: new Date('2026-11-01T12:00:00Z'),
         ultimaRespostaEm: new Date('2026-11-01T13:00:00Z'),
-        reservas: { create: [{ id: 'cli-r4', nomePassageiro: 'Bruno Lima' }] },
+        reservas: { create: [{ id: 'cli-r4', nomeCliente: 'Bruno Lima' }] },
       },
     });
     await prisma.contact.create({ data: { telefone: '5511988000003' } });
@@ -91,9 +91,9 @@ describe('cadastro de clientes e campos livres', () => {
         },
         reservas: {
           create: [
-            { id: 'cli-r1', telefone: TEL_A, nomePassageiro: 'Ana Souza', inicio: new Date('2099-01-01'), unidade: 'Clínica Exemplo' },
-            { id: 'cli-r2', telefone: TEL_A, nomePassageiro: 'Ana Souza', inicio: new Date('2098-01-01') },
-            { id: 'cli-r3', telefone: TEL_A, nomePassageiro: 'Filha', inicio: null },
+            { id: 'cli-r1', telefone: TEL_A, nomeCliente: 'Ana Souza', inicio: new Date('2099-01-01'), unidade: 'Clínica Exemplo' },
+            { id: 'cli-r2', telefone: TEL_A, nomeCliente: 'Ana Souza', inicio: new Date('2098-01-01') },
+            { id: 'cli-r3', telefone: TEL_A, nomeCliente: 'Filha', inicio: null },
           ],
         },
       },
@@ -139,7 +139,7 @@ describe('cadastro de clientes e campos livres', () => {
     expect(await busca('q=exemplo.com')).toEqual([TEL_A]);
     expect(await busca('q=88000002')).toEqual([TEL_B]);
     expect(await busca('etiqueta=VIP')).toEqual([TEL_A]);
-    expect(await busca('agencia=operadora%20teste')).toEqual([TEL_A]);
+    expect(await busca('origemCliente=site%20teste')).toEqual([TEL_A]);
     expect((await get('/api/contacts?page=0')).statusCode).toBe(400);
 
     // Operador vê o documento mascarado.
@@ -151,7 +151,7 @@ describe('cadastro de clientes e campos livres', () => {
     expect((await get('/api/contacts/123')).statusCode).toBe(400);
     expect((await get('/api/contacts/5511988009999')).statusCode).toBe(404);
     const body = (await get(`/api/contacts/${encodeURIComponent('(11) 98800-0001')}`)).json();
-    expect(body.cliente).toMatchObject({ telefone: TEL_A, agencia: 'Operadora Teste', etiquetas: ['VIP'] });
+    expect(body.cliente).toMatchObject({ telefone: TEL_A, origemCliente: 'Site Teste', etiquetas: ['VIP'] });
     expect(body.reservas.map((r: any) => r.id)).toEqual(['cli-r1', 'cli-r2', 'cli-r3']);
     expect(body.mensagens[0]).toMatchObject({
       id: 'cli-camp-0',
@@ -200,7 +200,7 @@ describe('cadastro de clientes e campos livres', () => {
     expect(res.json().cliente).toMatchObject({
       nome: 'Ana Maria',
       observacoes: 'Cadeirante',
-      agencia: 'Operadora Teste',
+      origemCliente: 'Site Teste',
       camposExtras: { numero_do_quarto: null },
     });
   });
@@ -271,7 +271,7 @@ describe('cadastro de clientes e campos livres', () => {
       telefone: '(11) 98800-0010',
       email: 'carlos@x.com',
       documento: '987.654.321-00',
-      agencia: 'Azul Viagens',
+      origemCliente: 'Azul Viagens',
       observacoes: 'Prefere manhã',
       etiquetas: ['VIP', 'VIP'],
       camposExtras: { idioma: 'Espanhol' },
@@ -282,7 +282,7 @@ describe('cadastro de clientes e campos livres', () => {
       nome: 'Carlos Manual',
       email: 'carlos@x.com',
       documento: '•••• 1-00',
-      agencia: 'Azul Viagens',
+      origemCliente: 'Azul Viagens',
       etiquetas: ['VIP'],
       camposExtras: { idioma: 'Espanhol' },
     });
@@ -298,7 +298,7 @@ describe('cadastro de clientes e campos livres', () => {
       data: {
         id: 'cli-lgpd-r1',
         telefone: '5511988000010',
-        nomePassageiro: 'Carlos Manual',
+        nomeCliente: 'Carlos Manual',
         inicio: new Date('2099-05-01'),
         dadosExtras: { CPF: '987.654.321-00', RG: '12', Passaporte: '', Quarto: '302' },
       },
@@ -369,7 +369,7 @@ describe('cadastro de clientes e campos livres', () => {
         optOut: true,
         optOutEm: new Date(),
         optOutMensagem: 'SAIR, sou o Fulano',
-        reservas: { create: { id: 'res-lgpd-optout', nomePassageiro: 'Pediu Para Sair', inicio: new Date('2026-12-01') } },
+        reservas: { create: { id: 'res-lgpd-optout', nomeCliente: 'Pediu Para Sair', inicio: new Date('2026-12-01') } },
       },
     });
 

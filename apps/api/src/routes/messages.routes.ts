@@ -80,13 +80,13 @@ export async function messagesRoutes(app: FastifyInstance) {
       body.variaveis ??
       buildTemplateVariables(
         {
-          nome: contato.nome ?? reserva?.nomePassageiro,
+          nome: contato.nome ?? reserva?.nomeCliente,
           unidade: reserva?.unidade,
           inicio,
           fim,
           horario: reserva?.horario,
-          passeio: reserva?.passeio,
-          voo: reserva?.voo,
+          servico: reserva?.servico,
+          observacao: reserva?.observacao,
         },
         nomes
       );
@@ -113,7 +113,7 @@ export async function messagesRoutes(app: FastifyInstance) {
       data: {
         id: `${campaignId}-${randomUUID().slice(0, 8)}`,
         campaignId,
-        nome: contato.nome ?? reserva?.nomePassageiro ?? phone.numero,
+        nome: contato.nome ?? reserva?.nomeCliente ?? phone.numero,
         telefone: phone.numero,
         variaveis,
         inicio: inicio || null,

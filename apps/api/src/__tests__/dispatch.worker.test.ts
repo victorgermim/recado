@@ -84,7 +84,7 @@ async function createRealCampaign(opts: {
           id: `${id}-${String(idx).padStart(4, '0')}`,
           nome: m.nome,
           telefone: m.telefone,
-          variaveis: [m.nome, 'Clínica Exemplo', '28/11', 'G3 1450'],
+          variaveis: [m.nome, 'Clínica Exemplo', '28/11', 'Sala 2'],
           agendadaPara: m.agendadaPara ?? null,
           status: m.status ?? 'na_fila',
         })),
@@ -564,12 +564,12 @@ describe('dispatch.worker (fila no banco, cadência por número)', () => {
     try {
       resetMaintenanceSchedule();
       const t0 = Date.now();
-      const emVoo = triggerBackgroundMaintenance(new Date(t0), t0);
-      expect(emVoo).toBeInstanceOf(Promise);
-      // Enquanto uma está em voo, não começa outra
-      expect(triggerBackgroundMaintenance(new Date(t0 + 120_000))).toBe(emVoo);
+      const emAndamento = triggerBackgroundMaintenance(new Date(t0), t0);
+      expect(emAndamento).toBeInstanceOf(Promise);
+      // Enquanto uma está em andamento, não começa outra
+      expect(triggerBackgroundMaintenance(new Date(t0 + 120_000))).toBe(emAndamento);
 
-      // Parar o motor espera a manutenção em voo terminar
+      // Parar o motor espera a manutenção em andamento terminar
       let parou = false;
       const parando = stopDispatchEngine().then(() => {
         parou = true;
@@ -1104,7 +1104,7 @@ describe('dispatch.worker (fila no banco, cadência por número)', () => {
         expect(cycleRes.envios['extra-err']).toEqual({ resultado: 'erro', erro: 'falha string 2' });
         findSpy.mockRestore();
 
-        // Laço recuperando envio travado -> emite sendAlert('envios_incertos'), trata erro em engineTick e para com ciclo em voo
+        // Laço recuperando envio travado -> emite sendAlert('envios_incertos'), trata erro em engineTick e para com ciclo em andamento
         const staleCamp = await createRealCampaign({
           mensagens: [{ nome: 'TravadoLaco', telefone: '5511999008099', status: 'enviando' }],
         });
