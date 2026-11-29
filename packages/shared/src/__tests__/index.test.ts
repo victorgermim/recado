@@ -24,7 +24,7 @@ import {
 describe('@recado/shared', () => {
   describe('normalizeColumnHeader', () => {
     it('remove acentos, pontuação e normaliza espaços e caixa', () => {
-      expect(normalizeColumnHeader('  Número_Vôo-Chegada. ')).toBe('numero voo chegada');
+      expect(normalizeColumnHeader('  Número_Sessão-Única. ')).toBe('numero sessao unica');
       expect(normalizeColumnHeader('Início')).toBe('inicio');
       expect(normalizeColumnHeader('Data_de-Início')).toBe('data de inicio');
     });
@@ -39,7 +39,7 @@ describe('@recado/shared', () => {
         'Data de início',
         'Data de fim',
         'Serviço',
-        'Voo chegada',
+        'Obs',
         'Horário saída',
         'Coluna Ignorada',
       ]);
@@ -50,8 +50,8 @@ describe('@recado/shared', () => {
         unidade: 'Unidade',
         inicio: 'Data de início',
         fim: 'Data de fim',
-        passeio: 'Serviço',
-        voo: 'Voo chegada',
+        servico: 'Serviço',
+        observacao: 'Obs',
         horario: 'Horário saída',
       });
     });
@@ -70,7 +70,7 @@ describe('@recado/shared', () => {
       });
     });
 
-    it('mantém compatibilidade com os cabeçalhos antigos (checkin, checkout, hotel)', () => {
+    it('mantém compatibilidade com os cabeçalhos antigos (checkin, checkout, hotel, passeio, voo)', () => {
       expect(autoMapColumns(['Hóspede', 'Celular', 'Hotel', 'checkin', 'checkout'])).toEqual({
         nome: 'Hóspede',
         telefone: 'Celular',
@@ -82,6 +82,11 @@ describe('@recado/shared', () => {
         unidade: 'Pousada',
         inicio: 'Check-in',
         fim: 'Check-out',
+      });
+      expect(autoMapColumns(['Passeio', 'Data passeio', 'Voo chegada'])).toEqual({
+        servico: 'Passeio',
+        data: 'Data passeio',
+        observacao: 'Voo chegada',
       });
     });
 

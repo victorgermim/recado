@@ -62,15 +62,15 @@ describe('agendamento no fuso da operação', () => {
     expect(duplicateKeyHasDates(buildDuplicateKey('5511999990000', '', undefined, 't'))).toBe(false);
   });
 
-  it('variáveis automáticas: primeiro nome, serviço = passeio, demais pela coluna', () => {
+  it('variáveis automáticas: primeiro nome e as demais pela coluna', () => {
     expect(
-      buildTemplateVariables({ nome: '  Ana Maria Souza ', passeio: 'Café da manhã', unidade: 'Clínica Exemplo' }, [
+      buildTemplateVariables({ nome: '  Ana Maria Souza ', servico: 'Avaliação inicial', unidade: 'Clínica Exemplo' }, [
         'nome',
         'servico',
         'unidade',
-        'voo',
+        'observacao',
       ])
-    ).toEqual(['Ana', 'Café da manhã', 'Clínica Exemplo', '']);
+    ).toEqual(['Ana', 'Avaliação inicial', 'Clínica Exemplo', '']);
     expect(buildTemplateVariables({}, ['nome', 'servico'])).toEqual(['', '']);
   });
 });

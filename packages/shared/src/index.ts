@@ -40,14 +40,17 @@ export interface SpreadsheetColumnDef {
 }
 
 /**
- * Cabeçalhos das primeiras listas, vindas de hotelaria, aceitos por compatibilidade: uma planilha
- * antiga com "checkin", "checkout" ou "hotel" continua sendo mapeada sozinha.
+ * Cabeçalhos das primeiras listas, vindas de hotelaria e turismo, aceitos por compatibilidade: uma
+ * planilha antiga com "checkin", "checkout", "hotel", "passeio" ou "voo" continua sendo mapeada sozinha.
  */
 const SINONIMOS_LEGADOS = {
   nome: ['hospede'],
   unidade: ['hotel', 'hospedagem', 'pousada', 'resort'],
   inicio: ['checkin', 'check in', 'data checkin'],
   fim: ['checkout', 'check out', 'data checkout'],
+  data: ['data passeio'],
+  servico: ['passeio', 'tour'],
+  observacao: ['voo', 'voo chegada', 'numero voo'],
 };
 
 export const SPREADSHEET_COLUMNS: SpreadsheetColumnDef[] = [
@@ -105,7 +108,7 @@ export const SPREADSHEET_COLUMNS: SpreadsheetColumnDef[] = [
     chave: 'data',
     rotulo: 'Data do serviço',
     obrigatorio: false,
-    sinonimos: ['data', 'dia', 'data servico', 'data do servico', 'data passeio'],
+    sinonimos: ['data', 'dia', 'data servico', 'data do servico', 'data atendimento', ...SINONIMOS_LEGADOS.data],
   },
   {
     chave: 'horario',
@@ -114,16 +117,16 @@ export const SPREADSHEET_COLUMNS: SpreadsheetColumnDef[] = [
     sinonimos: ['horario', 'hora', 'horario saida'],
   },
   {
-    chave: 'passeio',
-    rotulo: 'Serviço / experiência',
+    chave: 'servico',
+    rotulo: 'Serviço',
     obrigatorio: false,
-    sinonimos: ['passeio', 'servico', 'tour', 'produto'],
+    sinonimos: ['servico', 'procedimento', 'aula', 'curso', 'produto', ...SINONIMOS_LEGADOS.servico],
   },
   {
-    chave: 'voo',
-    rotulo: 'Voo',
+    chave: 'observacao',
+    rotulo: 'Observação',
     obrigatorio: false,
-    sinonimos: ['voo', 'voo chegada', 'numero voo'],
+    sinonimos: ['observacao', 'obs', 'detalhe', 'detalhes', ...SINONIMOS_LEGADOS.observacao],
   },
 ];
 
@@ -449,8 +452,8 @@ export function duplicateKeyHasDates(chave: string): boolean {
 }
 
 /**
- * Valores das variáveis de um modelo a partir dos dados do cliente: `nome` vira o primeiro nome,
- * `servico` usa o passeio; as demais usam a coluna de mesmo nome.
+ * Valores das variáveis de um modelo a partir dos dados do cliente: `nome` vira o primeiro nome;
+ * as demais usam a coluna de mesmo nome.
  */
 export function buildTemplateVariables(
   valores: Record<string, string | null | undefined>,
@@ -458,7 +461,6 @@ export function buildTemplateVariables(
 ): string[] {
   return variaveis.map((v) => {
     if (v === 'nome') return (valores.nome ?? '').trim().split(/\s+/)[0] || '';
-    if (v === 'servico') return valores.passeio ?? '';
     return valores[v] ?? '';
   });
 }
