@@ -1,0 +1,278 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  role            String    @default("operator")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Tokens emitidos antes desta data deixam de valer (troca/redefinição de senha).
+  senhaAlteradaEm DateTime? @map("senha_alterada_em") @db.Timestamptz(3)
+
+  @@map("users")
+}
+
+/// Um canal de envio (adaptador `MessageChannel`). `provider` escolhe a implementação:
+/// `mock` (demonstração, não manda nada para fora) ou `chatwoot` (uma caixa de API do Chatwoot,
+/// de preferência ligada à WhatsApp Business Platform oficial). A cadência é aplicada por canal:
+/// `proximoEnvioEm` é o próximo instante em que este canal pode enviar, independente de quantos
+/// envios estejam usando o canal ao mesmo tempo. O registro `default` é o canal principal.
+model WhatsappConnection {
+  id                String     @id @default("default")
+  /// mock | chatwoot
+  provider          String     @default("chatwoot")
+  url               String
+  accountId         String     @map("account_id")
+  inboxId           String     @map("inbox_id")
+  token             String     @db.Text
+  cadenciaPadrao    String     @default("segura") @map("cadencia_padrao")
+  nomeCaixa         String?    @map("nome_caixa")
+  numero            String?
+  status            String     @default("DISCONNECTED")
+  conectadoEm       DateTime?  @map("conectado_em") @db.Timestamptz(3)
+  proximoEnvioEm    DateTime?  @map("proximo_envio_em") @db.Timestamptz(3)
+  falhasSeguidas    Int        @default(0) @map("falhas_seguidas")
+  pausaMotivo       String?    @map("pausa_motivo")
+  verificadoEm      DateTime?  @map("verificado_em") @db.Timestamptz(3)
+  /// Desligado pelo operador: não envia, mesmo conectado.
+  ativo             Boolean    @default(true)
+  /// Máximo de mensagens por dia (fuso de SEND_TIMEZONE): volume e custo sob controle. Nulo = sem limite.
+  limiteDiario      Int?       @map("limite_diario")
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  contatos          Contact[]
+  campanhas         Campaign[]
+
+  @@map("whatsapp_connections")
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  nome      String   @unique
+  titulo    String
+  canal     String   @default("chatwoot")
+  categoria String   @default("OPERACIONAL")
+  status    String   @default("PRONTO")
+  idioma    String   @default("pt_BR")
+  corpo     String   @db.Text
+  variaveis Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("templates")
+}
+
+model AutomationRule {
+  id           String   @id
+  ativa        Boolean  @default(true)
+  titulo       String
+  descricao    String   @db.Text
+  referencia   String
+  direcao      String
+  dias         Int      @default(1)
+  horario      String   @default("09:00")
+  templateNome String   @map("template_nome")
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("automation_rules")
+}
+
+model Campaign {
+  id               String              @id
+  nome             String
+  canal            String              @default("chatwoot")
+  templateNome     String              @map("template_nome")
+  corpoCustomizado String?             @map("corpo_customizado") @db.Text
+  tipoAutomacao    String?             @map("tipo_automacao")
+  cadencia         String              @default("segura")
+  origem           String?
+  precoUnitario    Float               @default(0) @map("preco_unitario")
+  criadaEm         DateTime            @default(now()) @map("criada_em") @db.Timestamptz(3)
+  agendadaPara     DateTime?           @map("agendada_para") @db.Timestamptz(3)
+  /// Pausada pelo operador: nada da fila desta campanha sai até retomar.
+  pausada          Boolean             @default(false)
+  /// "Enviar por": canal escolhido pelo operador. Nulo = automático (divide entre os conectados).
+  senderId         String?             @map("sender_id")
+  sender           WhatsappConnection? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  mensagens        CampaignMessage[]
+  reservas         Reserva[]
+
+  @@index([criadaEm])
+  @@index([agendadaPara])
+  @@map("campaigns")
+}
+
+/// A tabela de mensagens é a própria fila de envio.
+/// Ciclo: na_fila -> enviando -> enviado -> entregue -> lido -> respondido.
+/// `enviando` parado há muito tempo vira `incerto` (pode ter saído ou não) e
+/// nunca é reenviado sozinho: mensagem duplicada é pior do que atrasada.
+model CampaignMessage {
+  id                 String    @id
+  campaignId         String    @map("campaign_id")
+  campaign           Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  nome               String
+  telefone           String
+  variaveis          Json
+  checkin            String?
+  checkout           String?
+  agendadaPara       DateTime? @map("agendada_para") @db.Timestamptz(3)
+  status             String    @default("na_fila")
+  tentativas         Int       @default(0)
+  proximaTentativaEm DateTime? @map("proxima_tentativa_em") @db.Timestamptz(3)
+  enviandoDesde      DateTime? @map("enviando_desde") @db.Timestamptz(3)
+  enviadaEm          DateTime? @map("enviada_em") @db.Timestamptz(3)
+  erroCodigo         Int?      @map("erro_codigo")
+  erroMotivo         String?   @map("erro_motivo")
+  resposta           String?   @db.Text
+  wamid              String?
+  /// Conversa no provedor do canal (Chatwoot ou mock).
+  conversaChatwoot   Int?      @map("conversa_chatwoot")
+  /// Canal (whatsapp_connections.id) que reservou/enviou esta mensagem.
+  senderId           String?   @map("sender_id")
+  /// Estadia que originou a mensagem (importação de lista).
+  reservaId          String?   @map("reserva_id")
+  reserva            Reserva?  @relation(fields: [reservaId], references: [id], onDelete: SetNull)
+  /// boas_vindas | volte_sempre | unico | individual
+  tipo               String?
+  /// Modelo e texto desta mensagem. Nulo = usa os do envio (campanha).
+  templateNome       String?   @map("template_nome")
+  corpoCustomizado   String?   @map("corpo_customizado") @db.Text
+  /// Maior sai primeiro (envio adiantado ou individual). A janela de envio continua valendo.
+  prioridade         Int       @default(0)
+  /// telefone|checkin|checkout|modelo: identifica "a mesma mensagem para a mesma estadia".
+  chaveDuplicata     String?   @map("chave_duplicata")
+  atualizado         DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([campaignId, status])
+  @@index([status, agendadaPara])
+  @@index([telefone])
+  @@index([conversaChatwoot])
+  @@index([wamid])
+  @@index([senderId, enviadaEm])
+  @@index([reservaId])
+  @@index([chaveDuplicata])
+  @@index([status, prioridade])
+  // Busca textual rápida por nome do cliente dentro do detalhe de envios grandes (pg_trgm).
+  @@index([nome(ops: raw("gin_trgm_ops"))], type: Gin, map: "campaign_messages_nome_trgm_idx")
+  @@map("campaign_messages")
+}
+
+/// Um cliente (por telefone). Guarda o canal que fala com ele (sempre o mesmo),
+/// o contato já resolvido no Chatwoot (menos chamadas por envio) e o pedido de não receber.
+model Contact {
+  telefone             String              @id
+  nome                 String?
+  senderId             String?             @map("sender_id")
+  sender               WhatsappConnection? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  chatwootContactId    Int?                @map("chatwoot_contact_id")
+  optOut               Boolean             @default(false) @map("opt_out")
+  optOutEm             DateTime?           @map("opt_out_em") @db.Timestamptz(3)
+  optOutMensagem       String?             @map("opt_out_mensagem")
+  ultimoEnvioEm        DateTime?           @map("ultimo_envio_em") @db.Timestamptz(3)
+  ultimaRespostaEm     DateTime?           @map("ultima_resposta_em") @db.Timestamptz(3)
+  // Cadastro do cliente (preenchido pela lista quando a coluna existe; editável depois)
+  email                String?
+  /// CPF/passaporte. Dado sensível: só admin vê completo.
+  documento            String?
+  agencia              String?
+  observacoes          String?             @db.Text
+  etiquetas            String[]            @default([])
+  /// Valores dos campos livres (chave de campos_cliente -> valor).
+  camposExtras         Json                @default("{}") @map("campos_extras")
+  criadoEm             DateTime            @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm         DateTime            @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  reservas             Reserva[]
+
+  @@index([senderId])
+  @@index([optOut])
+  @@index([agencia])
+  @@index([atualizadoEm])
+  // Busca ILIKE '%...%' rápida (pg_trgm); declarados aqui para o Prisma não tentar apagá-los.
+  @@index([nome(ops: raw("gin_trgm_ops"))], type: Gin, map: "contacts_nome_trgm_idx")
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "contacts_email_trgm_idx")
+  @@index([telefone(ops: raw("gin_trgm_ops"))], type: Gin, map: "contacts_telefone_trgm_idx")
+  @@map("contacts")
+}
+
+/// Uma estadia/serviço de um cliente, vinda de uma lista. Família no mesmo telefone = várias reservas.
+model Reserva {
+  id             String            @id
+  telefone       String
+  contato        Contact           @relation(fields: [telefone], references: [telefone], onDelete: Cascade)
+  nomePassageiro String            @map("nome_passageiro")
+  hotel          String?
+  checkin        DateTime?         @db.Date
+  checkout       DateTime?         @db.Date
+  horario        String?
+  passeio        String?
+  voo            String?
+  /// Demais colunas da lista (nome da coluna -> valor).
+  dadosExtras    Json              @default("{}") @map("dados_extras")
+  campaignId     String?           @map("campaign_id")
+  campaign       Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  criadaEm       DateTime          @default(now()) @map("criada_em") @db.Timestamptz(3)
+  mensagens      CampaignMessage[]
+
+  @@index([telefone, checkin, checkout])
+  @@index([campaignId])
+  @@map("reservas")
+}
+
+/// Campos livres do cadastro de cliente, criados pelo admin.
+model CampoCliente {
+  id       String   @id @default(cuid())
+  chave    String   @unique
+  rotulo   String
+  /// texto | numero | data | lista
+  tipo     String   @default("texto")
+  opcoes   Json     @default("[]")
+  ordem    Int      @default(0)
+  ativo    Boolean  @default(true)
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  @@map("campos_cliente")
+}
+
+/// Tokens encerrados pelo logout antes de vencer. Saem da lista quando venceriam de qualquer jeito.
+model TokenRevogado {
+  jti      String   @id
+  expiraEm DateTime @map("expira_em") @db.Timestamptz(3)
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  @@index([expiraEm])
+  @@map("tokens_revogados")
+}
+
+/// Batida do worker de envio, usada pelo /api/health para saber se o envio está vivo.
+model WorkerHeartbeat {
+  id       String   @id
+  batidaEm DateTime @map("batida_em") @db.Timestamptz(3)
+  info     Json?
+
+  @@map("worker_heartbeats")
+}
+
+/// Trilha de auditoria das ações administrativas e solicitações LGPD.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  userEmail String   @map("user_email")
+  acao      String
+  alvo      String?
+  detalhes  Json?
+  ip        String?
+  criadoEm  DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  @@index([criadoEm])
+  @@index([acao])
+  @@map("audit_logs")
+}
