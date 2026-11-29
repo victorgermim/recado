@@ -19,9 +19,9 @@ test.describe('Clientes e duplicatas', () => {
         {
           nome,
           telefone,
-          hotel: 'Pousada Exemplo',
-          checkin: '10/01/2099',
-          checkout: '15/01/2099',
+          unidade: 'Clínica Exemplo',
+          inicio: '10/01/2099',
+          fim: '15/01/2099',
           voo: 'G3 1450',
           extras: { Agência: 'Operadora E2E' },
         },
@@ -43,7 +43,7 @@ test.describe('Clientes e duplicatas', () => {
       await page.getByLabel('Buscar clientes').fill(nome);
       await page.getByRole('link', { name: nome }).click();
       await expect(page.locator('h1')).toHaveText(nome);
-      await expect(page.getByText('Pousada Exemplo').filter({ visible: true }).first()).toBeVisible();
+      await expect(page.getByText('Clínica Exemplo').filter({ visible: true }).first()).toBeVisible();
       await expect(page.locator('label.campo', { hasText: 'Agência' }).locator('input')).toHaveValue('Operadora E2E');
 
       await page.locator('label.campo', { hasText: 'Observações' }).locator('textarea').fill('Chega de cadeira de rodas');
@@ -55,10 +55,10 @@ test.describe('Clientes e duplicatas', () => {
       await page.getByRole('button', { name: 'Enviar à frente da fila' }).click();
       await expect(page.getByText('Envio adiantado')).toBeVisible();
 
-      // Mensagem nova só para este cliente: variáveis já vêm do cadastro/estadia.
+      // Mensagem nova só para este cliente: variáveis já vêm do cadastro/atendimento.
       await page.getByRole('combobox', { name: 'Escolher mensagem' }).click();
-      await page.locator('button[data-value="volte_sempre_pos_estadia"]').click();
-      await expect(page.locator('label.campo', { hasText: 'hotel' }).locator('input')).toHaveValue('Pousada Exemplo');
+      await page.locator('button[data-value="volte_sempre_pos_atendimento"]').click();
+      await expect(page.locator('label.campo', { hasText: 'unidade' }).locator('input')).toHaveValue('Clínica Exemplo');
       await page.getByRole('button', { name: 'Enviar para este cliente' }).click();
       await expect(page.getByText('Mensagem na fila, à frente das demais')).toBeVisible();
 

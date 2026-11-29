@@ -1,6 +1,6 @@
 import { APIRequestContext, expect, Page } from '@playwright/test';
 
-export const API_BASE = 'http://localhost:3333/api';
+export const API_BASE = `http://localhost:${process.env.E2E_API_PORT || '3333'}/api`;
 
 export async function loginAsAdmin(page: Page) {
   await page.goto('/login');

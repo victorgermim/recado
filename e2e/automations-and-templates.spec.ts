@@ -53,8 +53,8 @@ test.describe('Automações e Mensagens Prontas', () => {
 
       // Altera template selecionado e confirma persistência após reload
       await welcomeCard.getByRole('combobox').click();
-      await welcomeCard.locator('button[data-value="lembrete_checkout"]').click();
-      await expect(welcomeCard.locator('.bolha')).toContainText('Seu check-out na');
+      await welcomeCard.locator('button[data-value="lembrete_fim"]').click();
+      await expect(welcomeCard.locator('.bolha')).toContainText('Seu período na');
 
       await page.reload();
       await expect(page.locator('article.regra-card').first().locator('input[type="time"]')).toHaveValue('11:45');
@@ -88,7 +88,7 @@ test.describe('Automações e Mensagens Prontas', () => {
       const modal = page.locator('.modal');
       await expect(modal).toBeVisible();
 
-      const titleInput = modal.getByPlaceholder('Ex.: Lembrete de check-out');
+      const titleInput = modal.getByPlaceholder('Ex.: Lembrete de fim do período');
       const saveBtn = modal.getByRole('button', { name: 'Salvar mensagem pronta' });
 
       // Título vazio desabilita salvar
@@ -143,8 +143,8 @@ test.describe('Automações e Mensagens Prontas', () => {
       const modal = page.locator('.modal');
       await expect(modal).toBeVisible();
 
-      await modal.getByPlaceholder('Ex.: Lembrete de check-out').fill(uniqueTitle);
-      await modal.getByRole('button', { name: '+ Hotel' }).click();
+      await modal.getByPlaceholder('Ex.: Lembrete de fim do período').fill(uniqueTitle);
+      await modal.getByRole('button', { name: '+ Unidade' }).click();
       await modal.getByRole('button', { name: 'Salvar mensagem pronta' }).click();
 
       await expect(modal).toBeHidden();
@@ -157,7 +157,7 @@ test.describe('Automações e Mensagens Prontas', () => {
 
       await card.getByRole('button', { name: 'Editar' }).click();
       await expect(modal.getByRole('heading', { name: 'Editar mensagem pronta' })).toBeVisible();
-      await modal.getByPlaceholder('Ex.: Lembrete de check-out').fill(editedTitle);
+      await modal.getByPlaceholder('Ex.: Lembrete de fim do período').fill(editedTitle);
       await modal.getByRole('button', { name: 'Salvar alterações' }).click();
       await expect(modal).toBeHidden();
 

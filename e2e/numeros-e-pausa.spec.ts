@@ -38,7 +38,7 @@ test.describe('Canais de envio, opt-out e pausa', () => {
         headers: { Authorization: `Bearer ${token}` },
         data: {
           nome: `[E2E] Pausa ${Date.now()}`,
-          template: 'boas_vindas_checkin',
+          template: 'boas_vindas_inicio',
           agendadaPara: futureTs,
           mensagens: [
             { nome: 'Pax Pausa', telefone: '5511999776611', variaveis: ['Pax'], agendadaPara: futureTs },

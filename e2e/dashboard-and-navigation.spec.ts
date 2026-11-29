@@ -58,7 +58,7 @@ test.describe('Dashboard, detalhes e navegação', () => {
 
     const routes: Array<[string, RegExp, string]> = [
       ['/novo', /\/novo$/, 'Novo envio'],
-      ['/automacao', /\/automacao$/, 'Automação de Check-in e Check-out'],
+      ['/automacao', /\/automacao$/, 'Automação de Início e Fim'],
       ['/templates', /\/templates$/, 'Mensagens prontas'],
       ['/canais', /\/canais$/, 'Canais de envio'],
       ['/uso-responsavel', /\/uso-responsavel$/, 'Uso responsável e capacidade'],
@@ -93,7 +93,7 @@ test.describe('Dashboard, detalhes e navegação', () => {
         data: {
           nome: campName,
           canal: 'chatwoot',
-          template: 'boas_vindas_checkin',
+          template: 'boas_vindas_inicio',
           cadencia: 'rapida',
           origem: 'detalhes-e2e.csv',
           agendadaPara: futureTs,
@@ -101,9 +101,9 @@ test.describe('Dashboard, detalhes e navegação', () => {
             {
               nome: 'Cliente Agendado E2E',
               telefone: '5511999112233',
-              variaveis: ['Cliente', 'Hotel Porto', '28/11', 'G3 1450'],
-              checkin: '28/11/2026',
-              checkout: '03/12/2026',
+              variaveis: ['Cliente', 'Clínica Porto', '28/11', 'G3 1450'],
+              inicio: '28/11/2026',
+              fim: '03/12/2026',
               agendadaPara: futureTs,
             },
           ],

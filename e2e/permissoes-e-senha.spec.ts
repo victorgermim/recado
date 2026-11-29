@@ -52,7 +52,7 @@ test.describe('Permissões, senha e cancelamento', () => {
       headers: { Authorization: `Bearer ${token}` },
       data: {
         nome,
-        template: 'boas_vindas_checkin',
+        template: 'boas_vindas_inicio',
         agendadaPara: futureTs,
         mensagens: [
           { nome: 'Pax Um', telefone: '5511999776621', variaveis: ['Um'], agendadaPara: futureTs },

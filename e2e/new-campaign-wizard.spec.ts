@@ -18,12 +18,12 @@ test.describe('Wizard Novo Envio (4 etapas)', () => {
       await page.getByRole('button', { name: /Carregar lista de exemplo/i }).click();
 
       await expect(page.getByText('Conferir clientes')).toBeVisible();
-      await expect(page.getByText('✓ Check-in e Check-out identificados')).toBeVisible();
+      await expect(page.getByText('✓ Início e Fim identificados')).toBeVisible();
       await page.getByRole('button', { name: 'Continuar →' }).click();
 
       await expect(page.getByText('Como deseja enviar?')).toBeVisible();
       await expect(
-        page.locator('.modo-card', { hasText: 'Automático (Check-in e Check-out)' })
+        page.locator('.modo-card', { hasText: 'Automático (Início e Fim)' })
       ).toHaveClass(/ativo/);
 
       await page.locator('.modo-card', { hasText: 'Envio único (avulso)' }).click();
@@ -56,7 +56,7 @@ test.describe('Wizard Novo Envio (4 etapas)', () => {
     }
   });
 
-  test('corrige erro inline, remove linha sem nome e confirma Jornada Automática (Check-in e Check-out)', async ({
+  test('corrige erro inline, remove linha sem nome e confirma Jornada Automática (Início e Fim)', async ({
     page,
     request,
   }) => {
@@ -96,7 +96,7 @@ test.describe('Wizard Novo Envio (4 etapas)', () => {
 
       // Modo Jornada Automática já vem selecionado
       await expect(
-        page.locator('.modo-card', { hasText: 'Automático (Check-in e Check-out)' })
+        page.locator('.modo-card', { hasText: 'Automático (Início e Fim)' })
       ).toHaveClass(/ativo/);
       await page.locator('.modo-pill button', { hasText: 'Volte sempre' }).click();
       await expect(page.locator('.celular .bolha')).toBeVisible();
@@ -148,8 +148,8 @@ test.describe('Wizard Novo Envio (4 etapas)', () => {
 
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet([
-      ['Cliente', 'WhatsApp', 'Hotel', 'Check-in', 'Check-out'],
-      ['Helena Teste XLSX', '(11) 90000-0114', 'Hotel Modelo', '10/12/2026', '15/12/2026'],
+      ['Cliente', 'WhatsApp', 'Unidade', 'Início', 'Fim'],
+      ['Helena Teste XLSX', '(11) 90000-0114', 'Academia Modelo', '10/12/2026', '15/12/2026'],
     ]);
     XLSX.utils.book_append_sheet(wb, ws, 'Lista');
     const xlsxBuffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
@@ -187,8 +187,8 @@ test.describe('Wizard Novo Envio (4 etapas)', () => {
     await page.goto('/novo');
 
     try {
-      // Cabeçalhos não reconhecidos automaticamente e sem check-in/check-out
-      const customCsv = 'Turista;Zap;Estadia\nCamila Souza;(11) 90000-0201;Pousada Exemplo\n';
+      // Cabeçalhos não reconhecidos automaticamente e sem início/fim
+      const customCsv = 'Pessoa;Zap;Sede\nCamila Souza;(11) 90000-0201;Clínica Exemplo\n';
       await page.locator('input[type="file"]').setInputFiles({
         name: 'cabecalhos-custom.csv',
         mimeType: 'text/csv',
@@ -198,13 +198,13 @@ test.describe('Wizard Novo Envio (4 etapas)', () => {
       await expect(page.getByText('Conferir clientes')).toBeVisible();
       await expect(page.getByText('Indique qual coluna é o nome e qual é o telefone.')).toBeVisible();
 
-      // Mapeia manualmente Hotel (enquanto details está aberto), Nome e Telefone
-      const hotelField = page.locator('label.mapa-item', { hasText: 'Hotel' });
-      await hotelField.getByRole('combobox').click();
-      await hotelField.locator('button[data-value="Estadia"]').click();
+      // Mapeia manualmente Unidade (enquanto details está aberto), Nome e Telefone
+      const unidadeField = page.locator('label.mapa-item', { hasText: 'Unidade' });
+      await unidadeField.getByRole('combobox').click();
+      await unidadeField.locator('button[data-value="Sede"]').click();
       const nomeField = page.locator('label.mapa-item', { hasText: 'Nome do cliente' });
       await nomeField.getByRole('combobox').click();
-      await nomeField.locator('button[data-value="Turista"]').click();
+      await nomeField.locator('button[data-value="Pessoa"]').click();
       const telField = page.locator('label.mapa-item', { hasText: 'Telefone (WhatsApp)' });
       await telField.getByRole('combobox').click();
       await telField.locator('button[data-value="Zap"]').click();
@@ -212,19 +212,19 @@ test.describe('Wizard Novo Envio (4 etapas)', () => {
       await expect(page.locator('.kpi.ok b')).toHaveText('1');
       await page.getByRole('button', { name: 'Continuar →' }).click();
 
-      // Sem check-in/check-out -> Automático fica desabilitado e Envio único ativo
+      // Sem início/fim -> Automático fica desabilitado e Envio único ativo
       await expect(
-        page.locator('.modo-card', { hasText: 'Automático (Check-in e Check-out)' })
+        page.locator('.modo-card', { hasText: 'Automático (Início e Fim)' })
       ).toBeDisabled();
       await expect(
         page.locator('.modo-card', { hasText: 'Envio único (avulso)' })
       ).toHaveClass(/ativo/);
 
-      // Seleciona o modelo "Dicas para a estadia" (usa nome e hotel)
-      await page.locator('.lista-tpl .tpl-opcao', { hasText: 'Dicas para a estadia' }).click();
+      // Seleciona o modelo "Acompanhamento durante o atendimento" (usa nome e unidade)
+      await page.locator('.lista-tpl .tpl-opcao', { hasText: 'Acompanhamento durante o atendimento' }).click();
       await page.getByRole('button', { name: /Ajustar texto para este envio/i }).click();
-      await page.locator('textarea').fill('Oi {{1}}, o café da manhã da {{2}} hoje vai até as 11h!');
-      await expect(page.locator('.celular .bolha')).toContainText('café da manhã');
+      await page.locator('textarea').fill('Oi {{1}}, a aula da {{2}} hoje vai até as 11h!');
+      await expect(page.locator('.celular .bolha')).toContainText('a aula da');
 
       // Troca cadência para rápida
       await page.getByRole('combobox').last().click();
