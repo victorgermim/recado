@@ -52,7 +52,7 @@ describe('agendamento no fuso da operação', () => {
     expect(todayIsoInTimezone(new Date('2026-11-28T12:00:00Z'), SP)).toBe('2026-11-28');
   });
 
-  it('chave de duplicata: mesma estadia e mesmo modelo; outra data é outra chave', () => {
+  it('chave de duplicata: mesmo atendimento e mesmo modelo; outra data é outra chave', () => {
     const a = buildDuplicateKey('5511999990000', '29/11/2026', '03/12/2026', 'cw_boas_vindas');
     expect(a).toBe('5511999990000|2026-11-29|2026-12-03|cw_boas_vindas');
     expect(buildDuplicateKey('5511999990000', '2026-11-29', '2026-12-03', 'cw_boas_vindas')).toBe(a);
@@ -64,13 +64,13 @@ describe('agendamento no fuso da operação', () => {
 
   it('variáveis automáticas: primeiro nome, serviço = passeio, demais pela coluna', () => {
     expect(
-      buildTemplateVariables({ nome: '  Ana Maria Souza ', passeio: 'Café da manhã', hotel: 'Pousada Exemplo' }, [
+      buildTemplateVariables({ nome: '  Ana Maria Souza ', passeio: 'Café da manhã', unidade: 'Clínica Exemplo' }, [
         'nome',
         'servico',
-        'hotel',
+        'unidade',
         'voo',
       ])
-    ).toEqual(['Ana', 'Café da manhã', 'Pousada Exemplo', '']);
+    ).toEqual(['Ana', 'Café da manhã', 'Clínica Exemplo', '']);
     expect(buildTemplateVariables({}, ['nome', 'servico'])).toEqual(['', '']);
   });
 });

@@ -25,19 +25,19 @@ describe('@recado/shared', () => {
   describe('normalizeColumnHeader', () => {
     it('remove acentos, pontuação e normaliza espaços e caixa', () => {
       expect(normalizeColumnHeader('  Número_Vôo-Chegada. ')).toBe('numero voo chegada');
-      expect(normalizeColumnHeader('Hóspede')).toBe('hospede');
-      expect(normalizeColumnHeader('Data_Check-In')).toBe('data check in');
+      expect(normalizeColumnHeader('Início')).toBe('inicio');
+      expect(normalizeColumnHeader('Data_de-Início')).toBe('data de inicio');
     });
   });
 
   describe('autoMapColumns', () => {
     it('reconhece sinônimos em português para colunas da planilha', () => {
       const mapped = autoMapColumns([
-        'Hóspede',
+        'Paciente',
         'WhatsApp',
-        'Pousada',
-        'Data Entrada',
-        'Data Retorno',
+        'Unidade',
+        'Data de início',
+        'Data de fim',
         'Serviço',
         'Voo chegada',
         'Horário saída',
@@ -45,14 +45,43 @@ describe('@recado/shared', () => {
       ]);
 
       expect(mapped).toEqual({
-        nome: 'Hóspede',
+        nome: 'Paciente',
         telefone: 'WhatsApp',
-        hotel: 'Pousada',
-        checkin: 'Data Entrada',
-        checkout: 'Data Retorno',
+        unidade: 'Unidade',
+        inicio: 'Data de início',
+        fim: 'Data de fim',
         passeio: 'Serviço',
         voo: 'Voo chegada',
         horario: 'Horário saída',
+      });
+    });
+
+    it('aceita os cabeçalhos genéricos de início e fim', () => {
+      expect(autoMapColumns(['Nome', 'Telefone', 'inicio', 'fim'])).toEqual({
+        nome: 'Nome',
+        telefone: 'Telefone',
+        inicio: 'inicio',
+        fim: 'fim',
+      });
+      expect(autoMapColumns(['data_inicio', 'Data Término', 'Local'])).toEqual({
+        inicio: 'data_inicio',
+        fim: 'Data Término',
+        unidade: 'Local',
+      });
+    });
+
+    it('mantém compatibilidade com os cabeçalhos antigos (checkin, checkout, hotel)', () => {
+      expect(autoMapColumns(['Hóspede', 'Celular', 'Hotel', 'checkin', 'checkout'])).toEqual({
+        nome: 'Hóspede',
+        telefone: 'Celular',
+        unidade: 'Hotel',
+        inicio: 'checkin',
+        fim: 'checkout',
+      });
+      expect(autoMapColumns(['Pousada', 'Check-in', 'Check-out'])).toEqual({
+        unidade: 'Pousada',
+        inicio: 'Check-in',
+        fim: 'Check-out',
       });
     });
 
@@ -62,7 +91,7 @@ describe('@recado/shared', () => {
         nome: 'Cliente',
         telefone: 'Contato',
       });
-      expect(mapped.checkin).toBeUndefined();
+      expect(mapped.inicio).toBeUndefined();
     });
   });
 
@@ -209,10 +238,10 @@ describe('@recado/shared', () => {
     it('substitui placeholders numerados e preserva ausentes ou vazios', () => {
       const result = interpolateMessage(
         'Olá {{1}}, bem-vindo ao {{2}}! {{1}}, seu guia é {{3}} e quarto {{4}}.',
-        ['Mariana', 'Hotel Modelo', '']
+        ['Mariana', 'Academia Modelo', '']
       );
       expect(result).toBe(
-        'Olá Mariana, bem-vindo ao Hotel Modelo! Mariana, seu guia é {{3}} e quarto {{4}}.'
+        'Olá Mariana, bem-vindo ao Academia Modelo! Mariana, seu guia é {{3}} e quarto {{4}}.'
       );
       expect(interpolateMessage('', ['Mariana'])).toBe('');
     });
@@ -262,7 +291,7 @@ describe('@recado/shared', () => {
       for (const txt of ['SAIR', 'Parar.', ' stop ', 'Não quero receber mais', 'por favor me tira da lista', 'PARE DE MANDAR mensagem']) {
         expect(isOptOutMessage(txt)).toBe(true);
       }
-      for (const txt of ['Vou sair do hotel às 10h', 'Pode parar na recepção?', 'ok', '', 'Confirmado!']) {
+      for (const txt of ['Vou sair do trabalho às 10h', 'Pode parar na recepção?', 'ok', '', 'Confirmado!']) {
         expect(isOptOutMessage(txt)).toBe(false);
       }
     });
@@ -292,9 +321,9 @@ describe('@recado/shared', () => {
         ['Nome', 'Telefone'],
         ['Bruno', '5511900000002'],
       ]);
-      expect(parseDelimitedText('Nome\tWhatsApp\tHotel\nAna\t5511900000003\tHotel Modelo\n')).toEqual([
-        ['Nome', 'WhatsApp', 'Hotel'],
-        ['Ana', '5511900000003', 'Hotel Modelo'],
+      expect(parseDelimitedText('Nome\tWhatsApp\tUnidade\nAna\t5511900000003\tAcademia Modelo\n')).toEqual([
+        ['Nome', 'WhatsApp', 'Unidade'],
+        ['Ana', '5511900000003', 'Academia Modelo'],
       ]);
       expect(parseDelimitedText('')).toEqual([]);
     });

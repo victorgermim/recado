@@ -39,12 +39,23 @@ export interface SpreadsheetColumnDef {
   sinonimos: string[];
 }
 
+/**
+ * Cabeçalhos das primeiras listas, vindas de hotelaria, aceitos por compatibilidade: uma planilha
+ * antiga com "checkin", "checkout" ou "hotel" continua sendo mapeada sozinha.
+ */
+const SINONIMOS_LEGADOS = {
+  nome: ['hospede'],
+  unidade: ['hotel', 'hospedagem', 'pousada', 'resort'],
+  inicio: ['checkin', 'check in', 'data checkin'],
+  fim: ['checkout', 'check out', 'data checkout'],
+};
+
 export const SPREADSHEET_COLUMNS: SpreadsheetColumnDef[] = [
   {
     chave: 'nome',
     rotulo: 'Nome do cliente',
     obrigatorio: true,
-    sinonimos: ['nome', 'cliente', 'cliente', 'pax', 'nome completo', 'hospede'],
+    sinonimos: ['nome', 'cliente', 'pax', 'nome completo', 'paciente', 'aluno', ...SINONIMOS_LEGADOS.nome],
   },
   {
     chave: 'telefone',
@@ -53,22 +64,42 @@ export const SPREADSHEET_COLUMNS: SpreadsheetColumnDef[] = [
     sinonimos: ['telefone', 'celular', 'whatsapp', 'fone', 'tel', 'contato'],
   },
   {
-    chave: 'hotel',
-    rotulo: 'Hotel',
+    chave: 'unidade',
+    rotulo: 'Unidade / local',
     obrigatorio: false,
-    sinonimos: ['hotel', 'hospedagem', 'pousada', 'resort'],
+    sinonimos: ['unidade', 'local', 'filial', 'loja', 'estabelecimento', 'empresa', ...SINONIMOS_LEGADOS.unidade],
   },
   {
-    chave: 'checkin',
-    rotulo: 'Check-in',
+    chave: 'inicio',
+    rotulo: 'Data de início',
     obrigatorio: false,
-    sinonimos: ['checkin', 'check in', 'data checkin', 'entrada', 'data entrada', 'chegada', 'data chegada'],
+    sinonimos: [
+      'inicio',
+      'data inicio',
+      'data de inicio',
+      'entrada',
+      'data entrada',
+      'chegada',
+      'data chegada',
+      ...SINONIMOS_LEGADOS.inicio,
+    ],
   },
   {
-    chave: 'checkout',
-    rotulo: 'Check-out',
+    chave: 'fim',
+    rotulo: 'Data de fim',
     obrigatorio: false,
-    sinonimos: ['checkout', 'check out', 'data checkout', 'saida', 'data saida', 'retorno', 'data retorno'],
+    sinonimos: [
+      'fim',
+      'data fim',
+      'data de fim',
+      'termino',
+      'data termino',
+      'saida',
+      'data saida',
+      'retorno',
+      'data retorno',
+      ...SINONIMOS_LEGADOS.fim,
+    ],
   },
   {
     chave: 'data',
@@ -373,7 +404,7 @@ export function todayIsoInTimezone(now: Date, timeZone: string): string {
 }
 
 /**
- * Horário de envio de uma regra de automação (ex.: 1 dia antes do check-in às 09:00), calculado no
+ * Horário de envio de uma regra de automação (ex.: 1 dia antes do início às 09:00), calculado no
  * fuso da operação. Substitui `calculateAutomationTimestamp`, que usa o fuso de quem roda o código.
  */
 export function automationTimestampInZone(
@@ -398,23 +429,23 @@ export function automationTimestampInZone(
 }
 
 /**
- * Identifica "a mesma mensagem para a mesma estadia": telefone + check-in + check-out + ID
+ * Identifica "a mesma mensagem para a mesmo atendimento": telefone + início + fim + ID
  * (ID da regra `boas_vindas`/`volte_sempre` na jornada, ou ID do modelo nos envios avulsos).
  * Quem volta noutra data gera outra chave. Sem nenhuma data, só o telefone e o ID contam.
  */
 export function buildDuplicateKey(
   telefone: string,
-  checkin: string | undefined | null,
-  checkout: string | undefined | null,
+  inicio: string | undefined | null,
+  fim: string | undefined | null,
   identificador: string
 ): string {
-  return `${telefone}|${toIsoDate(checkin)}|${toIsoDate(checkout)}|${identificador}`;
+  return `${telefone}|${toIsoDate(inicio)}|${toIsoDate(fim)}|${identificador}`;
 }
 
-/** A chave não tem check-in nem check-out (lista sem datas). */
+/** A chave não tem início nem fim (lista sem datas). */
 export function duplicateKeyHasDates(chave: string): boolean {
-  const [, checkin, checkout] = chave.split('|');
-  return Boolean(checkin || checkout);
+  const [, inicio, fim] = chave.split('|');
+  return Boolean(inicio || fim);
 }
 
 /**
@@ -521,7 +552,7 @@ const OPT_OUT_FRASES = [
 
 /**
  * A resposta é um pedido para não receber mais mensagens?
- * Palavras curtas só contam sozinhas ("SAIR", "Parar."): "vou sair do hotel às 10h" não é opt-out.
+ * Palavras curtas só contam sozinhas ("SAIR", "Parar."): "vou sair do trabalho às 10h" não é opt-out.
  */
 export function isOptOutMessage(text: string): boolean {
   const normalized = (text || '')
