@@ -1,0 +1,71 @@
+# Demo de um comando: `docker compose up --build` sobe o banco, a API (com o worker) e o painel,
+# com o canal de demonstração (MockChannel): nenhuma mensagem sai para fora.
+#   Painel: http://localhost:3000  ·  login: demo@exemplo.com / recado-demo
+#
+# Só o banco, para desenvolver e rodar os testes: `docker compose up -d postgres`.
+# Os segredos abaixo são de demonstração local. Em produção, gere os seus (ver .env.example).
+name: recado
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: recado
+      POSTGRES_PASSWORD: recado
+      POSTGRES_DB: recado
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=40"]
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recado -d recado"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ROLE: all
+      DATABASE_URL: postgresql://recado:recado@postgres:5432/recado
+      # Cria o usuário de demonstração, o canal mock e os dados fictícios no banco vazio.
+      DEMO_MODE: "true"
+      JWT_SECRET: demo-local-jwt-secret-troque-antes-de-publicar
+      CHATWOOT_WEBHOOK_SECRET: demo-local-webhook-secret
+      CORS_ORIGIN: http://localhost:3000
+      # Sem proxy na frente: o IP do limite de login é o da conexão.
+      TRUST_PROXY: "false"
+      # A demo envia a qualquer hora. Em produção, use a janela (padrão 08:00-20:00).
+      SEND_WINDOW: "off"
+      # Sincroniza entregas e respostas simuladas mais rápido que o padrão (45 s).
+      STATUS_SYNC_EVERY_MS: "10000"
+    ports:
+      - "${API_PORT:-3333}:3333"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:-3333}/api
+        # White label: nome, cor e logo da marca (vazio = Recado).
+        NEXT_PUBLIC_BRAND_NAME: ${BRAND_NAME:-}
+        NEXT_PUBLIC_BRAND_COLOR: ${BRAND_COLOR:-}
+        NEXT_PUBLIC_BRAND_LOGO_URL: ${BRAND_LOGO_URL:-}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+volumes:
+  postgres_data:

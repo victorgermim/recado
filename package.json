@@ -1,0 +1,41 @@
+{
+  "name": "recado",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c yellow,cyan \"npm run dev --workspace=@recado/api\" \"npm run dev --workspace=@recado/web\"",
+    "dev:api": "npm run dev --workspace=@recado/api",
+    "dev:web": "npm run dev --workspace=@recado/web",
+    "build": "npm run build --workspace=@recado/shared && npm run build --workspace=@recado/api && npm run build --workspace=@recado/web",
+    "db:migrate": "npm run db:migrate --workspace=@recado/api",
+    "db:deploy": "npm run db:deploy --workspace=@recado/api",
+    "db:seed": "npm run db:seed --workspace=@recado/api",
+    "db:generate": "npm run db:generate --workspace=@recado/api",
+    "test:db:setup": "node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy --schema apps/api/prisma/schema.prisma",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:unit": "vitest run packages/shared apps/web apps/api/src/__tests__/chatwoot.service.test.ts",
+    "test:api": "vitest run apps/api/src/__tests__/api.routes.test.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:all": "npm run test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^9.1.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "3.22.5",
+    "deepmerge-ts": "8.0.2"
+  }
+}

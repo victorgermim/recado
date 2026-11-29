@@ -1,0 +1,36 @@
+# Dependências e builds
+node_modules/
+.next/
+dist/
+out/
+*.tsbuildinfo
+
+# Ambiente e segredos (o .env.example e o .env.test vão para o git)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+*.pem
+*.key
+
+# Testes
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Teste de carga local
+scripts/carga/resultados/
+scripts/carga/.env.carga
+
+# Ferramentas e sistema
+.claude/settings.local.json
+.gemini/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
