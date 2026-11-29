@@ -54,13 +54,13 @@ await api(token, 'POST', '/demo/reset', {});
 // Um envio "ao vivo" pelo canal mock, para o painel mostrar a fila andando.
 const agora = Date.now();
 await api(token, 'POST', '/campaigns', {
-  nome: 'Lembrete de check-in · chegadas de hoje',
-  template: 'boas_vindas_checkin',
+  nome: 'Confirmação · atendimentos de hoje',
+  template: 'boas_vindas_inicio',
   cadencia: 'rapida',
   mensagens: Array.from({ length: 40 }, (_, i) => ({
     nome: ['Ana Exemplo', 'Bruno Fictício', 'Carla Teste', 'Diego Modelo'][i % 4],
     telefone: `551190000${String(900 + i).padStart(4, '0')}`,
-    variaveis: [['Ana', 'Bruno', 'Carla', 'Diego'][i % 4], 'Pousada Exemplo', 'hoje'],
+    variaveis: [['Ana', 'Bruno', 'Carla', 'Diego'][i % 4], 'Clínica Exemplo', 'hoje'],
     agendadaPara: agora,
   })),
 });

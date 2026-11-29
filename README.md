@@ -1,8 +1,10 @@
 # Recado
 
-**Mensageria transacional para hóspedes e clientes de hotelaria e serviços.** Boas-vindas antes
-do check-in, lembretes da estadia e um volte sempre depois da saída, agendados a partir da lista
-de reservas, com opt-out respeitado e as respostas caindo direto no atendimento da equipe.
+**Mensageria transacional para quem atende por agendamento ou período.** Clínicas, academias,
+escolas, salões, prestadores de serviço, hotelaria: confirmação do agendamento, lembrete antes do
+atendimento, acompanhamento durante o período e um volte sempre ou uma pesquisa depois, agendados
+a partir da lista de clientes, com opt-out respeitado e as respostas caindo direto no atendimento
+da equipe.
 
 Open source (AGPL-3.0) e **white label**: nome, cor e logo saem de variáveis de ambiente.
 
@@ -10,19 +12,21 @@ Open source (AGPL-3.0) e **white label**: nome, cor e logo saem de variáveis de
 
 | | |
 |---|---|
-| ![Envios](docs/img/01-dashboard.png) | ![Novo envio: jornada da estadia](docs/img/03-novo-envio-jornada.png) |
+| ![Envios](docs/img/01-dashboard.png) | ![Novo envio: jornada do atendimento](docs/img/03-novo-envio-jornada.png) |
 | ![Clientes](docs/img/04-clientes.png) | ![Uso responsável e capacidade](docs/img/05-uso-responsavel.png) |
 
 ## O que faz
 
-- **Importa reservas** (Excel, CSV ou TXT com tabulação): mapeia as colunas sozinho, junta a família
-  no mesmo telefone e aponta duplicatas antes de agendar.
-- **Jornada da estadia**: cada cliente recebe boas-vindas X dias antes do check-in e volte sempre Y
-  dias depois do check-out, no horário da regra e no fuso do hotel (não no do navegador).
+- **Importa listas** (Excel, CSV ou TXT com tabulação): mapeia as colunas sozinho (`inicio`, `fim`,
+  `data_inicio`... e também os cabeçalhos antigos `checkin`/`checkout`), junta a família no mesmo
+  telefone e aponta duplicatas antes de agendar.
+- **Jornada do atendimento**: cada cliente recebe uma confirmação X dias antes da data de início e um
+  volte sempre Y dias depois da data de fim, no horário da regra e no fuso do negócio (não no do
+  navegador). Serve para consulta, matrícula, curso, plano, contrato ou hospedagem.
 - **Fila confiável**: ritmo e limite diário por canal, janela de envio, retentativas e um estado
   "Verificar" para o que pode ter saído ou não. Nunca envia em dobro.
 - **Opt-out**: quem responde "SAIR" sai de todas as filas na hora.
-- **Clientes**: ficha com estadias, mensagens, etiquetas e campos livres.
+- **Clientes**: ficha com atendimentos, mensagens, etiquetas e campos livres.
 - **Canais**: adaptador `MessageChannel` com duas implementações, **mock** (demo, não envia nada) e
   **Chatwoot** (caixa de API, de preferência ligada à WhatsApp Business Platform oficial).
 
@@ -37,12 +41,12 @@ docker compose up --build
 
 Abra <http://localhost:3000> e entre com **`demo@exemplo.com` / `recado-demo`**.
 
-A demo sobe o Postgres, a API (com o worker) e o painel, cria dados fictícios ("Pousada Exemplo",
-"Hotel Modelo", telefones `+55 11 90000-xxxx`) e usa o **canal mock**: as mensagens passam pela
+A demo sobe o Postgres, a API (com o worker) e o painel, cria dados fictícios ("Clínica Exemplo",
+"Academia Modelo", telefones `+55 11 90000-xxxx`) e usa o **canal mock**: as mensagens passam pela
 fila de verdade, mas nada sai da máquina. Entrega, leitura e respostas são simuladas, inclusive
 alguém respondendo "SAIR".
 
-Quer ver a sua marca? `BRAND_NAME="Pousada Exemplo" BRAND_COLOR="#0f766e" docker compose up --build`.
+Quer ver a sua marca? `BRAND_NAME="Clínica Exemplo" BRAND_COLOR="#0f766e" docker compose up --build`.
 
 ## Arquitetura
 
@@ -82,8 +86,8 @@ Monorepo com npm workspaces: `apps/api` (Node 24, Fastify 5, Prisma 6), `apps/we
 ## Decisões de arquitetura
 
 **Postgres como fila, sem Redis.** A tabela `campaign_messages` é a fila. A mensagem, o agendamento,
-o resultado e o histórico ficam na mesma linha, numa transação só. Para o volume de uma operação de
-hotelaria (milhares por dia, não milhões por minuto), um broker separado seria mais uma peça para
+o resultado e o histórico ficam na mesma linha, numa transação só. Para o volume de um negócio que
+atende por agendamento (milhares por dia, não milhões por minuto), um broker separado seria mais uma peça para
 operar, fazer backup e manter consistente com o banco, sem ganho real.
 
 **`FOR UPDATE SKIP LOCKED`.** O worker reserva a próxima mensagem pronta e o próximo horário livre
@@ -98,7 +102,7 @@ previsível. O cliente fica com o canal que falou com ele primeiro.
 
 **"Melhor atrasada do que em dobro."** Se a conexão cai depois de pedir o envio, não dá para saber
 se a mensagem saiu. Ela vira `incerto` ("Verificar") e **nunca é reenviada sozinha**: mensagem
-duplicada para um hóspede é pior do que atrasada. `enviando` esquecido por mais de 5 minutos (o
+duplicada para um cliente é pior do que atrasada. `enviando` esquecido por mais de 5 minutos (o
 processo caiu no meio) também vira `incerto`. Erro transitório volta para a fila com espera
 crescente; token recusado devolve sem gastar tentativa e pausa o canal.
 
@@ -170,7 +174,7 @@ Gargalos encontrados, correções e números completos em
 
 O Recado é para **mensagens transacionais a quem é seu cliente**, não para disparo em massa.
 
-- Só para quem tem reserva ou atendimento e deu o telefone para receber avisos do próprio serviço.
+- Só para quem tem agendamento, matrícula ou reserva e deu o telefone para receber avisos do próprio serviço.
 - Consentimento registrado e **opt-out sempre respeitado**: "SAIR", "PARAR" ou "não quero receber"
   tiram o telefone de todas as filas na hora, e os modelos de exemplo lembram como sair.
 - Em produção, use uma caixa do Chatwoot ligada à **WhatsApp Business Platform oficial (Cloud API)**
@@ -185,7 +189,8 @@ O Recado é para **mensagens transacionais a quem é seu cliente**, não para di
   janela de 24 h da Cloud API.
 - Outros canais no mesmo adaptador: SMS e e-mail transacional.
 - Registro de consentimento por cliente (origem e data) no cadastro.
-- Integração com PMS (sistemas de gestão hoteleira) para importar reservas sem planilha.
+- Integração com sistemas de agenda e gestão (clínica, academia, escola, hotel) para importar
+  atendimentos sem planilha.
 
 ## Configuração
 

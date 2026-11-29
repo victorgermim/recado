@@ -1,17 +1,18 @@
 # Uso responsável e capacidade
 
-O Recado envia **mensagens transacionais** para quem é cliente: confirmação de reserva,
-informações da chegada, lembretes da estadia e um volte sempre pós-estadia. Este documento diz
+O Recado envia **mensagens transacionais** para quem é cliente: confirmação do agendamento,
+lembrete antes do atendimento, acompanhamento durante o período e um volte sempre (ou uma
+pesquisa) depois. Este documento diz
 como usar o sistema com responsabilidade e mostra quanto ele aguenta. No painel, a versão curta
 fica em **Uso responsável**.
 
 ## 1. O compromisso
 
-- **Só para quem é seu cliente.** Hóspedes e clientes com reserva ou atendimento, que deram o
+- **Só para quem é seu cliente.** Clientes com agendamento, matrícula ou reserva, que deram o
   telefone para receber avisos sobre o próprio serviço. Nada de listas compradas ou contatos frios.
-- **Só mensagem transacional.** O sistema foi feito para a jornada da estadia (antes, durante e
+- **Só mensagem transacional.** O sistema foi feito para a jornada do atendimento (antes, durante e
   depois). Promoção em massa não é o propósito dele.
-- **Consentimento e opt-out.** Registre o consentimento no seu cadastro de reservas. Quem responde
+- **Consentimento e opt-out.** Registre o consentimento no seu cadastro de clientes. Quem responde
   "SAIR", "PARAR" ou "não quero receber" sai de todas as filas na hora (`contacts.opt_out`), e o
   envio para esse telefone falha com o código 470, que "Reenviar pendentes" nunca devolve.
   Os modelos de exemplo já terminam com "Para não receber mais mensagens, responda SAIR."
@@ -27,7 +28,7 @@ fica em **Uso responsável**.
 | **Limite diário** | Cada canal pode ter um teto de mensagens por dia (fuso de `SEND_TIMEZONE`), para controlar volume e custo. Chegou no teto, o resto espera o dia seguinte: outro canal não assume para "furar" o limite. |
 | **Janela de envio** | `SEND_WINDOW` (padrão 08:00 às 20:00). Fora dela nada sai: nem envio adiantado, nem individual, nem o acúmulo depois de uma queda. |
 | **Melhor atrasada do que em dobro** | Queda de conexão no passo final vira `incerto` ("Verificar" no painel) e **nunca é reenviada sozinha**. `enviando` esquecido por mais de 5 min também vira `incerto`. |
-| **Duplicatas** | Mesma estadia + mesmo modelo já na fila ou enviado não é agendado de novo (o operador pode marcar "enviar mesmo assim"). |
+| **Duplicatas** | Mesmo atendimento (telefone + início + fim) + mesmo modelo já na fila ou enviado não é agendado de novo (o operador pode marcar "enviar mesmo assim"). |
 | **Circuit breaker** | 3 falhas seguidas pausam o canal por 5 min; chave recusada (401/403) pausa por 10 min. Alerta por webhook ou Telegram, sem repetir o mesmo alerta por 30 min. |
 | **Canal indisponível** | O worker confere cada canal a cada minuto. Caixa que pede nova autorização ou sumiu do Chatwoot sai do ar até voltar. |
 
@@ -80,8 +81,8 @@ nenhum espera o lock do outro.
 ### Quanto isso representa
 
 No ritmo Normal (10 s), um canal envia até 360 mensagens por hora e cerca de 4.300 numa janela
-de 12 horas. Na jornada da estadia (boas-vindas antes do check-in, volte sempre depois do
-check-out), os envios já se espalham pelos dias da semana. O banco não é o limite: o limite é o
+de 12 horas. Na jornada do atendimento (confirmação antes do início, volte sempre depois
+do fim), os envios já se espalham pelos dias da semana. O banco não é o limite: o limite é o
 ritmo escolhido e o que o provedor permite.
 
 **Recomendação para produção:** rodar `api` (`APP_ROLE=api`) e `worker` (`APP_ROLE=worker`)

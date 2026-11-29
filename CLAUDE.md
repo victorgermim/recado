@@ -16,7 +16,7 @@
   interface; fila, cadência, retentativas e o estado `incerto` não mudam.
 - O produto é para mensagens transacionais com opt-out. Não adicione recursos para simular
   comportamento humano, contornar limites do provedor ou usar WhatsApp não oficial.
-- Dados de exemplo são sempre fictícios ("Pousada Exemplo", `+55 11 90000-xxxx`, `@exemplo.com`).
+- Dados de exemplo são sempre fictícios ("Clínica Exemplo", "Academia Modelo", `+55 11 90000-xxxx`, `@exemplo.com`).
 
 ## Antes de commitar
 

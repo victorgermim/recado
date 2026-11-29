@@ -45,7 +45,7 @@ Build arguments (gravados no bundle):
 ```bash
 docker build -f apps/web/Dockerfile \
   --build-arg NEXT_PUBLIC_API_URL=https://api.exemplo.com/api \
-  --build-arg NEXT_PUBLIC_BRAND_NAME="Pousada Exemplo" \
+  --build-arg NEXT_PUBLIC_BRAND_NAME="Clínica Exemplo" \
   --build-arg NEXT_PUBLIC_BRAND_COLOR="#0f766e" .
 ```
 
