@@ -22,9 +22,9 @@ function linha(n: number, extra: Record<string, unknown> = {}) {
   return {
     nome: `Cliente ${n} Silva`,
     telefone: FMT(n),
-    hotel: 'Pousada Exemplo',
-    checkin: '29/11/2099',
-    checkout: '03/12/2099',
+    unidade: 'Clínica Exemplo',
+    inicio: '29/11/2099',
+    fim: '03/12/2099',
     voo: 'G3 1450',
     ...extra,
   };
@@ -75,11 +75,11 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     const res = await preview({
       nome: 'Lista novembro',
       modo: 'jornada',
-      linhas: [linha(1), linha(2, { hotel: '' }), { nome: 'Sem telefone', telefone: '1234-5678' }],
+      linhas: [linha(1), linha(2, { unidade: '' }), { nome: 'Sem telefone', telefone: '1234-5678' }],
     });
     expect(res.statusCode).toBe(200);
     const { resumo, atencao } = res.json();
-    // Regra padrão: 2 dias antes do check-in às 09:00 e 1 dia depois do check-out às 10:00.
+    // Regra padrão: 2 dias antes do início às 09:00 e 1 dia depois do fim às 10:00.
     expect(new Date(resumo.primeiroEnvio).toISOString()).toBe('2099-11-27T12:00:00.000Z');
     expect(new Date(resumo.ultimoEnvio).toISOString()).toBe('2099-12-04T13:00:00.000Z');
 
@@ -89,8 +89,8 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
       modo: 'jornada',
       etapas: ['boas_vindas'],
       linhas: [
-        linha(1, { checkin: '29/11/2099', checkout: '03/12/2099' }),
-        linha(2, { checkin: '25/11/2099', checkout: '30/11/2099' }),
+        linha(1, { inicio: '29/11/2099', fim: '03/12/2099' }),
+        linha(2, { inicio: '25/11/2099', fim: '30/11/2099' }),
       ],
     });
     expect(soBoasVindas.statusCode).toBe(200);
@@ -128,15 +128,15 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
 
     const msgs = await prisma.campaignMessage.findMany({ where: { campaignId: camp.id }, orderBy: { id: 'asc' } });
     expect(msgs.map((m) => m.templateNome).sort()).toEqual([
-      'boas_vindas_checkin',
-      'boas_vindas_checkin',
-      'volte_sempre_pos_estadia',
-      'volte_sempre_pos_estadia',
+      'boas_vindas_inicio',
+      'boas_vindas_inicio',
+      'volte_sempre_pos_atendimento',
+      'volte_sempre_pos_atendimento',
     ]);
     expect(msgs[0]).toMatchObject({
       telefone: TEL(1),
       tipo: 'boas_vindas',
-      variaveis: ['Cliente', 'Pousada Exemplo', '29/11/2099'],
+      variaveis: ['Cliente', 'Clínica Exemplo', '29/11/2099'],
       chaveDuplicata: `${TEL(1)}|2099-11-29|2099-12-03|boas_vindas`,
     });
     expect(msgs.every((m) => m.reservaId)).toBe(true);
@@ -144,7 +144,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     const cliente = await prisma.contact.findUnique({ where: { telefone: TEL(1) }, include: { reservas: true } });
     expect(cliente).toMatchObject({ nome: 'Cliente 1 Silva', email: 'ana@x.com', agencia: 'Agência Exemplo', documento: null });
     expect(cliente!.reservas).toHaveLength(1);
-    expect(cliente!.reservas[0]).toMatchObject({ hotel: 'Pousada Exemplo', dadosExtras: expect.objectContaining({ Quarto: '12' }) });
+    expect(cliente!.reservas[0]).toMatchObject({ unidade: 'Clínica Exemplo', dadosExtras: expect.objectContaining({ Quarto: '12' }) });
 
     // Mesma lista de novo: tudo é duplicata e aponta o envio existente.
     const prev = (await preview(payload)).json();
@@ -172,8 +172,8 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
         nome: 'Volta',
         modo: 'jornada',
         linhas: [
-          linha(3, { checkin: '10/01/2100', checkout: '15/01/2100' }),
-          linha(3, { nome: 'Esposa Silva', checkin: '10/01/2100', checkout: '15/01/2100' }),
+          linha(3, { inicio: '10/01/2100', fim: '15/01/2100' }),
+          linha(3, { nome: 'Esposa Silva', inicio: '10/01/2100', fim: '15/01/2100' }),
         ],
       })
     ).json();
@@ -182,7 +182,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
 
   it('só conta como duplicata o que está na fila ou já saiu; lista sem datas só o que está na fila', async () => {
     const base = { nome: 'Passeio', modo: 'unico', template: 'lembrete_servico' };
-    const semData = { nome: 'Ana', telefone: FMT(4), variaveis: ['Ana', 'Café da manhã', '08:00', 'Hotel'] };
+    const semData = { nome: 'Ana', telefone: FMT(4), variaveis: ['Ana', 'Café da manhã', '08:00', 'Unidade'] };
     const first = (await importar({ ...base, linhas: [semData] })).json().campanha;
     const msg = await prisma.campaignMessage.findFirstOrThrow({ where: { campaignId: first.id } });
 
@@ -197,8 +197,8 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
       expect(r.resumo.duplicata, status).toBe(duplicata);
     }
 
-    // Com datas, a mensagem já enviada conta (não reenvia boas-vindas da mesma estadia).
-    const comData = { ...semData, checkin: '29/11/2099', checkout: '03/12/2099' };
+    // Com datas, a mensagem já enviada conta (não reenvia boas-vindas do mesmo atendimento).
+    const comData = { ...semData, inicio: '29/11/2099', fim: '03/12/2099' };
     const second = (await importar({ ...base, linhas: [comData] })).json().campanha;
     await prisma.campaignMessage.updateMany({ where: { campaignId: second.id }, data: { status: 'lido' } });
     expect((await preview({ ...base, linhas: [comData] })).json().resumo.duplicata).toBe(1);
@@ -210,8 +210,8 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
         nome: 'Atrasada',
         modo: 'jornada',
         linhas: [
-          linha(5, { checkin: dataRelativa(-3), checkout: dataRelativa(-2) }), // volte-sempre ontem às 10h: atrasado
-          linha(6, { checkin: dataRelativa(-10), checkout: dataRelativa(-8) }), // tudo velho
+          linha(5, { inicio: dataRelativa(-3), fim: dataRelativa(-2) }), // volte-sempre ontem às 10h: atrasado
+          linha(6, { inicio: dataRelativa(-10), fim: dataRelativa(-8) }), // tudo velho
         ],
       })
     ).json();
@@ -219,7 +219,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     expect(r.resumo.atrasada + r.resumo.ok).toBe(1);
 
     const created = (
-      await importar({ nome: 'Atrasada', modo: 'jornada', linhas: [linha(5, { checkin: dataRelativa(-3), checkout: dataRelativa(-2) })] })
+      await importar({ nome: 'Atrasada', modo: 'jornada', linhas: [linha(5, { inicio: dataRelativa(-3), fim: dataRelativa(-2) })] })
     ).json().campanha;
     // Não fica "agendado" (há envio vencido): a fila começa a sair na janela.
     expect(created.agendadaPara).toBeUndefined();
@@ -242,26 +242,26 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     const res = await importar({
       nome: 'Aviso',
       modo: 'unico',
-      template: 'volte_sempre_pos_estadia',
+      template: 'volte_sempre_pos_atendimento',
       corpoCustomizado: 'Oi {{1}}!',
       agendadaPara: quando,
       linhas: [linha(9), linha(10, { variaveis: ['Bia', ''] })],
     });
     expect(res.statusCode).toBe(201);
     const camp = res.json().campanha;
-    expect(camp).toMatchObject({ agendadaPara: quando, corpoCustomizado: 'Oi {{1}}!', template: 'volte_sempre_pos_estadia' });
+    expect(camp).toMatchObject({ agendadaPara: quando, corpoCustomizado: 'Oi {{1}}!', template: 'volte_sempre_pos_atendimento' });
     const msgs = await prisma.campaignMessage.findMany({ where: { campaignId: camp.id } });
-    expect(msgs).toHaveLength(1); // a linha 10 está sem hotel
+    expect(msgs).toHaveLength(1); // a linha 10 está sem unidade
     expect(msgs[0]).toMatchObject({
       tipo: 'unico',
       corpoCustomizado: 'Oi {{1}}!',
-      variaveis: ['Cliente', 'Pousada Exemplo'],
+      variaveis: ['Cliente', 'Clínica Exemplo'],
       agendadaPara: new Date(quando),
     });
 
     // Sem horário: sai já (dentro da janela).
     const agora = (
-      await importar({ nome: 'Agora', modo: 'unico', template: 'volte_sempre_pos_estadia', linhas: [linha(11)] })
+      await importar({ nome: 'Agora', modo: 'unico', template: 'volte_sempre_pos_atendimento', linhas: [linha(11)] })
     ).json().campanha;
     expect(agora.agendadaPara).toBeUndefined();
   });
@@ -290,9 +290,9 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
   });
 
   it('família no mesmo telefone: uma reserva por cliente, um cliente, repetidas só se o operador pedir', async () => {
-    const familia = [linha(16), linha(16, { nome: 'Filha Silva' }), linha(17, { checkout: '' })];
+    const familia = [linha(16), linha(16, { nome: 'Filha Silva' }), linha(17, { fim: '' })];
     const prev = (await preview({ nome: 'Família', modo: 'jornada', linhas: familia, duplicatas: 'incluir' })).json();
-    // linha 17 sem check-out: só boas-vindas.
+    // linha 17 sem data de fim: só boas-vindas.
     expect(prev.resumo).toMatchObject({ envios: 5, repetida: 2, porTipo: { boas_vindas: 3, volte_sempre: 2 } });
 
     const camp = (await importar({ nome: 'Família', modo: 'jornada', linhas: familia, duplicatas: 'incluir' })).json()
@@ -301,7 +301,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     expect(await prisma.reserva.count({ where: { telefone: TEL(16) } })).toBe(2);
     expect((await prisma.contact.findUnique({ where: { telefone: TEL(16) } }))!.nome).toBe('Cliente 16 Silva');
 
-    // Duas campanhas com a mesma estadia: a prévia aponta uma delas.
+    // Duas campanhas com a mesmo atendimento: a prévia aponta uma delas.
     await importar({ nome: 'Família 2', modo: 'jornada', linhas: [linha(16)], duplicatas: 'incluir' });
     const again = (await preview({ nome: 'X', modo: 'jornada', linhas: [linha(16)] })).json();
     expect(again.resumo.duplicata).toBe(2);
@@ -343,7 +343,7 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     const original = await prisma.automationRule.findUniqueOrThrow({ where: { id: 'boas_vindas' } });
     await prisma.automationRule.update({
       where: { id: 'boas_vindas' },
-      data: { templateNome: 'dicas_estadia' },
+      data: { templateNome: 'acompanhamento' },
     });
     try {
       const prev = (await preview({ nome: 'Semana 1 cumulativa', modo: 'jornada', linhas: [linha(21)] })).json();
@@ -355,8 +355,8 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
       });
     }
 
-    const tpl = await prisma.template.findUniqueOrThrow({ where: { nome: 'volte_sempre_pos_estadia' } });
-    const unico = (await importar({ nome: 'Avulso ID', modo: 'unico', template: 'volte_sempre_pos_estadia', linhas: [linha(22)] }))
+    const tpl = await prisma.template.findUniqueOrThrow({ where: { nome: 'volte_sempre_pos_atendimento' } });
+    const unico = (await importar({ nome: 'Avulso ID', modo: 'unico', template: 'volte_sempre_pos_atendimento', linhas: [linha(22)] }))
       .json().campanha;
     const msg = await prisma.campaignMessage.findFirstOrThrow({ where: { campaignId: unico.id } });
     expect(msg.chaveDuplicata).toBe(`${TEL(22)}|2099-11-29|2099-12-03|${tpl.id}`);
@@ -421,9 +421,9 @@ describe('importação de listas: clientes, agendamento por cliente e duplicatas
     const linhas5k = Array.from({ length: 5000 }, (_, i) => ({
       nome: `Pax Lote ${i}`,
       telefone: `551196${String(1000000 + i)}`,
-      hotel: 'Pousada Exemplo',
-      checkin: '29/11/2099',
-      checkout: '03/12/2099',
+      unidade: 'Clínica Exemplo',
+      inicio: '29/11/2099',
+      fim: '03/12/2099',
       voo: 'G3 1450',
     }));
     try {

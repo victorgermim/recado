@@ -32,7 +32,7 @@ const mockedEnsureWebhook = vi.mocked(ensureChatwootWebhook);
 
 const inbox = (extra?: Partial<Awaited<ReturnType<typeof getChatwootInboxDetails>>>) => ({
   id: 6,
-  nomeCaixa: 'Recepção · Pousada Exemplo',
+  nomeCaixa: 'Recepção · Clínica Exemplo',
   numero: '+5511900000001',
   provider: 'whatsapp_cloud',
   channelType: 'Channel::Whatsapp',
@@ -135,7 +135,7 @@ describe('whatsapp.routes (canal principal: Chatwoot, mock e webhook)', () => {
       cadenciaPadrao: 'conservadora',
     });
     expect(ok.statusCode).toBe(200);
-    expect(ok.json()).toMatchObject({ disponivel: true, nomeCaixa: 'Recepção · Pousada Exemplo' });
+    expect(ok.json()).toMatchObject({ disponivel: true, nomeCaixa: 'Recepção · Clínica Exemplo' });
     expect(ok.json().canal).toMatchObject({ provider: 'chatwoot', cadenciaPadrao: 'conservadora' });
     const salvo = await prisma.whatsappConnection.findUniqueOrThrow({ where: { id: 'default' } });
     expect(salvo.token.startsWith('enc:v1:')).toBe(true);

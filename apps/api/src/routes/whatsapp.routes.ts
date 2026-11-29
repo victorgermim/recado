@@ -39,7 +39,7 @@ const inboxesQuerySchema = z.object({
 const mockSchema = z.object({ cadenciaPadrao: cadenceSchema.default('segura') });
 
 /** Nome e número do canal de demonstração (dados fictícios). */
-export const MOCK_CHANNEL_NAME = 'Recepção · Pousada Exemplo';
+export const MOCK_CHANNEL_NAME = 'Recepção · Clínica Exemplo';
 export const MOCK_CHANNEL_NUMBER = '+55 11 90000-0000';
 
 function sameOriginUrl(a: string, b: string): boolean {

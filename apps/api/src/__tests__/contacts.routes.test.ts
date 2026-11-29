@@ -66,7 +66,7 @@ describe('cadastro de clientes e campos livres', () => {
       data: {
         id: 'cli-camp',
         nome: 'Lista dezembro',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         mensagens: {
           create: [
             {
@@ -76,7 +76,7 @@ describe('cadastro de clientes e campos livres', () => {
               variaveis: [],
               status: 'na_fila',
               agendadaPara: new Date('2099-01-02T12:00:00Z'),
-              templateNome: 'volte_sempre_pos_estadia',
+              templateNome: 'volte_sempre_pos_atendimento',
               tipo: 'volte_sempre',
             },
             {
@@ -91,9 +91,9 @@ describe('cadastro de clientes e campos livres', () => {
         },
         reservas: {
           create: [
-            { id: 'cli-r1', telefone: TEL_A, nomePassageiro: 'Ana Souza', checkin: new Date('2099-01-01'), hotel: 'Pousada Exemplo' },
-            { id: 'cli-r2', telefone: TEL_A, nomePassageiro: 'Ana Souza', checkin: new Date('2098-01-01') },
-            { id: 'cli-r3', telefone: TEL_A, nomePassageiro: 'Filha', checkin: null },
+            { id: 'cli-r1', telefone: TEL_A, nomePassageiro: 'Ana Souza', inicio: new Date('2099-01-01'), unidade: 'Clínica Exemplo' },
+            { id: 'cli-r2', telefone: TEL_A, nomePassageiro: 'Ana Souza', inicio: new Date('2098-01-01') },
+            { id: 'cli-r3', telefone: TEL_A, nomePassageiro: 'Filha', inicio: null },
           ],
         },
       },
@@ -113,7 +113,7 @@ describe('cadastro de clientes e campos livres', () => {
     expect(ana).toMatchObject({
       nome: 'Ana Souza',
       reservas: 3,
-      ultimaReserva: { id: 'cli-r1', checkin: '2099-01-01', hotel: 'Pousada Exemplo' },
+      ultimaReserva: { id: 'cli-r1', inicio: '2099-01-01', unidade: 'Clínica Exemplo' },
       envioPendente: { quantidade: 1, proximoEm: Date.UTC(2099, 0, 2, 12) },
       documento: '123.456.789-09',
     });
@@ -147,7 +147,7 @@ describe('cadastro de clientes e campos livres', () => {
     expect(op.documento).toBe('•••• 9-09');
   });
 
-  it('ficha: cadastro, estadias (mais recente primeiro) e mensagens de todos os envios', async () => {
+  it('ficha: cadastro, atendimentos (mais recente primeiro) e mensagens de todos os envios', async () => {
     expect((await get('/api/contacts/123')).statusCode).toBe(400);
     expect((await get('/api/contacts/5511988009999')).statusCode).toBe(404);
     const body = (await get(`/api/contacts/${encodeURIComponent('(11) 98800-0001')}`)).json();
@@ -156,11 +156,11 @@ describe('cadastro de clientes e campos livres', () => {
     expect(body.mensagens[0]).toMatchObject({
       id: 'cli-camp-0',
       campanhaNome: 'Lista dezembro',
-      template: 'volte_sempre_pos_estadia',
+      template: 'volte_sempre_pos_atendimento',
       tipo: 'volte_sempre',
       status: 'na_fila',
     });
-    expect(body.mensagens[1]).toMatchObject({ template: 'boas_vindas_checkin', enviadaEm: Date.UTC(2026, 10, 2, 12) });
+    expect(body.mensagens[1]).toMatchObject({ template: 'boas_vindas_inicio', enviadaEm: Date.UTC(2026, 10, 2, 12) });
     expect(body.mensagens[1]).not.toHaveProperty('tipo');
     expect((await get(`/api/contacts/${TEL_A}`, opToken)).json().cliente.documento).toBe('•••• 9-09');
   });
@@ -299,7 +299,7 @@ describe('cadastro de clientes e campos livres', () => {
         id: 'cli-lgpd-r1',
         telefone: '5511988000010',
         nomePassageiro: 'Carlos Manual',
-        checkin: new Date('2099-05-01'),
+        inicio: new Date('2099-05-01'),
         dadosExtras: { CPF: '987.654.321-00', RG: '12', Passaporte: '', Quarto: '302' },
       },
     });
@@ -369,7 +369,7 @@ describe('cadastro de clientes e campos livres', () => {
         optOut: true,
         optOutEm: new Date(),
         optOutMensagem: 'SAIR, sou o Fulano',
-        reservas: { create: { id: 'res-lgpd-optout', nomePassageiro: 'Pediu Para Sair', checkin: new Date('2026-12-01') } },
+        reservas: { create: { id: 'res-lgpd-optout', nomePassageiro: 'Pediu Para Sair', inicio: new Date('2026-12-01') } },
       },
     });
 

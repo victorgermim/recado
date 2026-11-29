@@ -13,7 +13,8 @@ const updateRuleSchema = z.object({
 export async function automationsRoutes(app: FastifyInstance) {
   app.get('/api/automations', { preHandler: requireAuth }, async () => {
     const regras = await prisma.automationRule.findMany({
-      orderBy: { referencia: 'asc' },
+      // "inicio" antes de "fim": a ordem da jornada (desc, porque alfabeticamente "fim" vem antes).
+      orderBy: { referencia: 'desc' },
     });
     return { regras };
   });

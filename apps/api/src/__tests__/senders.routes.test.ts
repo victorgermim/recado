@@ -247,7 +247,7 @@ describe('canais de envio, contatos e pausa de envio', () => {
       headers: auth(),
       payload: {
         nome: 'Pausável',
-        template: 'boas_vindas_checkin',
+        template: 'boas_vindas_inicio',
         mensagens: [
           { nome: 'Ana', telefone: '5511999002001', variaveis: ['Ana'] },
           { nome: 'Ana', telefone: '5511999002001', variaveis: ['Ana'] }, // linha repetida
@@ -278,7 +278,7 @@ describe('canais de envio, contatos e pausa de envio', () => {
       data: {
         id: campId,
         nome: 'Opt',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         mensagens: {
           create: [{ id: `${campId}-0`, nome: 'Pax', telefone: '5511999003003', variaveis: [], status: 'na_fila' }],
         },
@@ -328,7 +328,7 @@ describe('canais de envio, contatos e pausa de envio', () => {
       data: {
         id: 'cp-wh2',
         nome: 'Webhook opt-out',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         mensagens: {
           create: [
             { id: 'cp-wh2-0', nome: 'Pax', telefone: '5511999004004', variaveis: [], status: 'enviado', conversaChatwoot: 900 },
@@ -339,7 +339,7 @@ describe('canais de envio, contatos e pausa de envio', () => {
     });
     const post = (payload: any) => app.inject({ method: 'POST', url: '/api/webhooks/chatwoot', payload });
 
-    await post({ event: 'message_created', message_type: 'incoming', content: 'Vou sair do hotel às 10h', conversation: { id: 900 } });
+    await post({ event: 'message_created', message_type: 'incoming', content: 'Vou sair do trabalho às 10h', conversation: { id: 900 } });
     let contato = await prisma.contact.findUniqueOrThrow({ where: { telefone: '5511999004004' } });
     expect(contato.optOut).toBe(false);
     expect(contato.ultimaRespostaEm).toBeInstanceOf(Date);

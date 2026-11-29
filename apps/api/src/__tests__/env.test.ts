@@ -66,7 +66,7 @@ describe('config/env', () => {
       ADMIN_INITIAL_PASSWORD: 'init',
       DISPATCH_TICK_MS: '2000',
       STATUS_SYNC_EVERY_MS: '9000',
-      BRAND_NAME: ' Hotel Modelo ',
+      BRAND_NAME: ' Academia Modelo ',
       SEND_WINDOW: 'off',
       SEND_TIMEZONE: 'UTC',
       CHATWOOT_URL: 'https://cw.local',
@@ -91,7 +91,7 @@ describe('config/env', () => {
     expect(custom.corsOrigins).toEqual(['https://a.com', 'https://b.com']);
     expect(custom.demoMode).toBe(true);
     expect(custom.statusSyncEveryMs).toBe(9000);
-    expect(custom.brandName).toBe('Hotel Modelo');
+    expect(custom.brandName).toBe('Academia Modelo');
     expect(defaults.brandName).toBe('Recado');
     expect(defaults.statusSyncEveryMs).toBe(45_000);
     expect(defaults.chatwootUrl).toBe('');

@@ -180,7 +180,7 @@ describe('Recado API (integração HTTP)', () => {
         categoria: 'OPERACIONAL',
         canal: 'chatwoot',
         corpo: 'Olá {{1}}, transfer confirmado no {{2}}.',
-        variaveis: ['nome', 'hotel'],
+        variaveis: ['nome', 'unidade'],
       },
     });
     expect(createRes.statusCode).toBe(201);
@@ -311,7 +311,7 @@ describe('Recado API (integração HTTP)', () => {
     const validCsv = buildMultipartBufferPayload(
       'clientes.csv',
       'text/csv',
-      'Nome;WhatsApp;Hotel;Check-in\r\nMariana Costa;(11) 90000-2100;Pousada Exemplo;28/11/2026\r\n'
+      'Nome;WhatsApp;Unidade;Início\r\nMariana Costa;(11) 90000-2100;Clínica Exemplo;28/11/2026\r\n'
     );
     const okCsvRes = await app.inject({
       method: 'POST',
@@ -327,9 +327,9 @@ describe('Recado API (integração HTTP)', () => {
 
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet([
-      ['Cliente', 'Celular', 'Hotel'],
-      ['Fernanda Lima', '(11) 90000-0103', 'Hotel Modelo'],
-      ['Sem Telefone', '', 'Hotel Modelo'],
+      ['Cliente', 'Celular', 'Unidade'],
+      ['Fernanda Lima', '(11) 90000-0103', 'Academia Modelo'],
+      ['Sem Telefone', '', 'Academia Modelo'],
     ]);
     XLSX.utils.book_append_sheet(wb, ws, 'Clientes');
     const xlsxBuf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
@@ -349,7 +349,7 @@ describe('Recado API (integração HTTP)', () => {
       payload: validXlsx.payload,
     });
     expect(okXlsxRes.statusCode).toBe(200);
-    expect(okXlsxRes.json().colunas).toEqual(['Cliente', 'Celular', 'Hotel']);
+    expect(okXlsxRes.json().colunas).toEqual(['Cliente', 'Celular', 'Unidade']);
     expect(okXlsxRes.json().mapeamento.nome).toBe('Cliente');
     expect(okXlsxRes.json().mapeamento.telefone).toBe('Celular');
     expect(okXlsxRes.json().resumo).toEqual({ total: 2, validos: 1, erros: 1 });
@@ -368,7 +368,7 @@ describe('Recado API (integração HTTP)', () => {
 
     // CSV em latin1 com vírgula e aspas escapadas
     const latinCsv = Buffer.from(
-      'Nome,Hotel,WhatsApp\n"Jo\xe3o ""Guia""","Esta\xe7\xe3o, Porto",11999887766',
+      'Nome,Unidade,WhatsApp\n"Jo\xe3o ""Guia""","Esta\xe7\xe3o, Porto",11999887766',
       'latin1'
     );
     const latinPayload = buildMultipartBufferPayload('latin1.csv', 'text/csv', latinCsv);
@@ -384,7 +384,7 @@ describe('Recado API (integração HTTP)', () => {
     expect(latinRes.statusCode).toBe(200);
     expect(latinRes.json().linhas[0]).toEqual({
       Nome: 'João "Guia"',
-      Hotel: 'Estação, Porto',
+      Unidade: 'Estação, Porto',
       WhatsApp: '11999887766',
     });
 
@@ -448,7 +448,7 @@ describe('Recado API (integração HTTP)', () => {
     expect(namelessRes.json().colunas[0]).toBe('Coluna 1');
     expect(namelessRes.json().resumo.erros).toBe(2);
 
-    const phonelessCsv = buildMultipartBufferPayload('so-nome.csv', 'text/csv', 'Nome;Hotel\r\nAna;Fenix\r\n');
+    const phonelessCsv = buildMultipartBufferPayload('so-nome.csv', 'text/csv', 'Nome;Unidade\r\nAna;Fenix\r\n');
     const phonelessRes = await app.inject({
       method: 'POST',
       url: '/api/uploads/parse',
@@ -519,7 +519,7 @@ describe('Recado API (integração HTTP)', () => {
       method: 'POST',
       url: '/api/campaigns',
       headers: { authorization: `Bearer ${token}` },
-      payload: { nome: 'Vazia', template: 'boas_vindas_checkin', mensagens: [] },
+      payload: { nome: 'Vazia', template: 'boas_vindas_inicio', mensagens: [] },
     });
     expect(badCamp.statusCode).toBe(400);
 
@@ -531,7 +531,7 @@ describe('Recado API (integração HTTP)', () => {
       payload: {
         nome: 'Teste StartNow e Retry',
         canal: 'chatwoot',
-        template: 'boas_vindas_checkin',
+        template: 'boas_vindas_inicio',
         cadencia: 'segura',
         origem: 'teste-integracao.csv',
         agendadaPara: futureTs,
@@ -539,13 +539,13 @@ describe('Recado API (integração HTTP)', () => {
           {
             nome: 'Lucas Transitório',
             telefone: '5511999887766',
-            variaveis: ['Lucas', 'Pousada Exemplo', '14:00'],
+            variaveis: ['Lucas', 'Clínica Exemplo', '14:00'],
             agendadaPara: futureTs,
           },
           {
             nome: 'Paulo Sem WhatsApp',
             telefone: '5511999880000',
-            variaveis: ['Paulo', 'Hotel Modelo', '15:00'],
+            variaveis: ['Paulo', 'Academia Modelo', '15:00'],
             agendadaPara: futureTs,
           },
         ],
@@ -642,7 +642,7 @@ describe('Recado API (integração HTTP)', () => {
           {
             nome: 'Lote Agendado',
             canal: 'chatwoot',
-            template: 'boas_vindas_checkin',
+            template: 'boas_vindas_inicio',
             agendadaPara: futureTs,
             mensagens: [
               {
@@ -728,14 +728,14 @@ describe('Recado API (integração HTTP)', () => {
         id: campId,
         nome: 'Campanha Webhook',
         canal: 'chatwoot',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         mensagens: {
           create: [
             {
               id: `${campId}-0001`,
               nome: 'Mariana Webhook',
               telefone: '5511999112233',
-              variaveis: ['Mariana', 'Hotel', '14:00'],
+              variaveis: ['Mariana', 'Unidade', '14:00'],
               status: 'enviado',
               wamid: 'cw-501-9001',
               conversaChatwoot: 501,
@@ -744,7 +744,7 @@ describe('Recado API (integração HTTP)', () => {
               id: `${campId}-0002`,
               nome: 'Fallback Telefone',
               telefone: '5511988445566',
-              variaveis: ['Fallback', 'Hotel', '15:00'],
+              variaveis: ['Fallback', 'Unidade', '15:00'],
               status: 'entregue',
               wamid: 'cw-502-9002',
               conversaChatwoot: 502,

@@ -101,8 +101,8 @@ CREATE TABLE "campaign_messages" (
     "nome" TEXT NOT NULL,
     "telefone" TEXT NOT NULL,
     "variaveis" JSONB NOT NULL,
-    "checkin" TEXT,
-    "checkout" TEXT,
+    "inicio" TEXT,
+    "fim" TEXT,
     "agendada_para" TIMESTAMPTZ(3),
     "status" TEXT NOT NULL DEFAULT 'na_fila',
     "tentativas" INTEGER NOT NULL DEFAULT 0,
@@ -154,9 +154,9 @@ CREATE TABLE "reservas" (
     "id" TEXT NOT NULL,
     "telefone" TEXT NOT NULL,
     "nome_passageiro" TEXT NOT NULL,
-    "hotel" TEXT,
-    "checkin" DATE,
-    "checkout" DATE,
+    "unidade" TEXT,
+    "inicio" DATE,
+    "fim" DATE,
     "horario" TEXT,
     "passeio" TEXT,
     "voo" TEXT,
@@ -277,7 +277,7 @@ CREATE INDEX "contacts_email_trgm_idx" ON "contacts" USING GIN ("email" gin_trgm
 CREATE INDEX "contacts_telefone_trgm_idx" ON "contacts" USING GIN ("telefone" gin_trgm_ops);
 
 -- CreateIndex
-CREATE INDEX "reservas_telefone_checkin_checkout_idx" ON "reservas"("telefone", "checkin", "checkout");
+CREATE INDEX "reservas_telefone_inicio_fim_idx" ON "reservas"("telefone", "inicio", "fim");
 
 -- CreateIndex
 CREATE INDEX "reservas_campaign_id_idx" ON "reservas"("campaign_id");

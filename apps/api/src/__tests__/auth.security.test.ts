@@ -245,8 +245,8 @@ describe('segurança: login, senhas e permissões', () => {
       ['DELETE', '/api/contacts/5511999000001'],
       ['PATCH', '/api/automations/boas_vindas'],
       ['POST', '/api/templates'],
-      ['PATCH', '/api/templates/volte_sempre_pos_estadia'],
-      ['DELETE', '/api/templates/volte_sempre_pos_estadia'],
+      ['PATCH', '/api/templates/volte_sempre_pos_atendimento'],
+      ['DELETE', '/api/templates/volte_sempre_pos_atendimento'],
       ['GET', '/api/audit-logs'],
     ];
     for (const [method, url] of forbidden) {

@@ -91,7 +91,7 @@ describe('adaptador de canal, dados de demonstração e casos de borda', () => {
       data: {
         id: 'sync-env',
         nome: 'Sync pelo .env',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         mensagens: {
           create: [
             { id: 'sync-env-0', nome: 'Ana', telefone: demoPhone(1), variaveis: [], status: 'enviado', enviadaEm: new Date(), conversaChatwoot: 77, wamid: 'cw-77-5' },

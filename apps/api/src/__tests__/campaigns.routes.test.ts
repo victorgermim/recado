@@ -20,7 +20,7 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
         id,
         nome: `Campanha ${id}`,
         canal: 'chatwoot',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         criadaEm: opts.criadaEm ?? new Date(),
         agendadaPara: opts.agendadaPara ?? null,
         mensagens: {
@@ -196,11 +196,11 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
     const mensagens = Array.from({ length: 6000 }, (_, i) => ({
       nome: `Cliente com nome comprido número ${i}`,
       telefone: `55739${String(90000000 + i)}`,
-      variaveis: [`Cliente ${i}`, 'Pousada Exemplo', '28/11/2026', 'G3 1450'],
-      checkin: '28/11/2026',
-      checkout: '03/12/2026',
+      variaveis: [`Cliente ${i}`, 'Clínica Exemplo', '28/11/2026', 'G3 1450'],
+      inicio: '28/11/2026',
+      fim: '03/12/2026',
     }));
-    const payload = { nome: 'Lista grande', template: 'boas_vindas_checkin', mensagens };
+    const payload = { nome: 'Lista grande', template: 'boas_vindas_inicio', mensagens };
     expect(Buffer.byteLength(JSON.stringify(payload))).toBeGreaterThan(1024 * 1024);
 
     const res = await app.inject({ method: 'POST', url: '/api/campaigns', headers: auth(), payload });
@@ -223,7 +223,7 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
         headers: auth(),
         payload: {
           nome: 'Produção sem WhatsApp',
-          template: 'boas_vindas_checkin',
+          template: 'boas_vindas_inicio',
           mensagens: [{ nome: 'Pax', telefone: '5511999112233' }],
         },
       });
@@ -256,7 +256,7 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
         id: 'cp-wh',
         nome: 'Webhook',
         canal: 'chatwoot',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         mensagens: {
           create: [
             { id: 'cp-wh-0', nome: 'Lida', telefone: '5511990002100', variaveis: [], status: 'lido', wamid: 'cw-700-1', conversaChatwoot: 700 },
@@ -485,7 +485,7 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
         id: 'cp-sync-resp',
         nome: 'Sync com resposta',
         canal: 'chatwoot',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         mensagens: {
           create: [
             {
@@ -554,7 +554,7 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
         id: 'cp-jornada',
         nome: 'Jornada Dezembro',
         canal: 'chatwoot',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         tipoAutomacao: 'jornada',
         agendadaPara: bvTime,
         mensagens: {
@@ -563,9 +563,9 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
               id: 'cp-jornada-0',
               nome: 'Ana',
               telefone: '5511999000101',
-              variaveis: ['Ana', 'Pousada Exemplo', '29/11/2099', 'G3'],
+              variaveis: ['Ana', 'Clínica Exemplo', '29/11/2099', 'G3'],
               tipo: 'boas_vindas',
-              templateNome: 'boas_vindas_checkin',
+              templateNome: 'boas_vindas_inicio',
               agendadaPara: bvTime,
               status: 'na_fila',
             },
@@ -573,9 +573,9 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
               id: 'cp-jornada-1',
               nome: 'Ana',
               telefone: '5511999000101',
-              variaveis: ['Ana', 'Pousada Exemplo'],
+              variaveis: ['Ana', 'Clínica Exemplo'],
               tipo: 'volte_sempre',
-              templateNome: 'volte_sempre_pos_estadia',
+              templateNome: 'volte_sempre_pos_atendimento',
               agendadaPara: vsTime,
               status: 'na_fila',
             },
@@ -630,7 +630,7 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
       adiantaveis: { boas_vindas: 0, volte_sempre: 1 },
     });
 
-    // Assim que boas_vindas termina de sair, o envio volta para aguardandoAgendamento=true esperando o pós-checkout
+    // Assim que boas_vindas termina de sair, o envio volta para aguardandoAgendamento=true esperando o pós-fim
     await prisma.campaignMessage.update({ where: { id: 'cp-jornada-0' }, data: { status: 'enviado' } });
     det = (await app.inject({ method: 'GET', url: '/api/campaigns/cp-jornada', headers: auth() })).json();
     expect(det.campanha).toMatchObject({
@@ -655,9 +655,9 @@ describe('campanhas paginadas, webhooks e modo produção', () => {
         campaigns: [
           {
             nome: 'Legada BV',
-            template: 'boas_vindas_checkin',
+            template: 'boas_vindas_inicio',
             tipoAutomacao: 'boas_vindas',
-            mensagens: [{ nome: 'Pax 1', telefone: '5511999000201', checkin: '10/01/2099' }],
+            mensagens: [{ nome: 'Pax 1', telefone: '5511999000201', inicio: '10/01/2099' }],
           },
           {
             nome: 'Legada Custom',

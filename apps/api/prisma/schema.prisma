@@ -122,8 +122,8 @@ model CampaignMessage {
   nome               String
   telefone           String
   variaveis          Json
-  checkin            String?
-  checkout           String?
+  inicio            String?
+  fim           String?
   agendadaPara       DateTime? @map("agendada_para") @db.Timestamptz(3)
   status             String    @default("na_fila")
   tentativas         Int       @default(0)
@@ -138,7 +138,7 @@ model CampaignMessage {
   conversaChatwoot   Int?      @map("conversa_chatwoot")
   /// Canal (whatsapp_connections.id) que reservou/enviou esta mensagem.
   senderId           String?   @map("sender_id")
-  /// Estadia que originou a mensagem (importação de lista).
+  /// Atendimento que originou a mensagem (importação de lista).
   reservaId          String?   @map("reserva_id")
   reserva            Reserva?  @relation(fields: [reservaId], references: [id], onDelete: SetNull)
   /// boas_vindas | volte_sempre | unico | individual
@@ -148,7 +148,7 @@ model CampaignMessage {
   corpoCustomizado   String?   @map("corpo_customizado") @db.Text
   /// Maior sai primeiro (envio adiantado ou individual). A janela de envio continua valendo.
   prioridade         Int       @default(0)
-  /// telefone|checkin|checkout|modelo: identifica "a mesma mensagem para a mesma estadia".
+  /// telefone|inicio|fim|modelo: identifica "a mesma mensagem para a mesmo atendimento".
   chaveDuplicata     String?   @map("chave_duplicata")
   atualizado         DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 
@@ -203,15 +203,15 @@ model Contact {
   @@map("contacts")
 }
 
-/// Uma estadia/serviço de um cliente, vinda de uma lista. Família no mesmo telefone = várias reservas.
+/// Um atendimento ou período de um cliente, vinda de uma lista. Família no mesmo telefone = várias reservas.
 model Reserva {
   id             String            @id
   telefone       String
   contato        Contact           @relation(fields: [telefone], references: [telefone], onDelete: Cascade)
   nomePassageiro String            @map("nome_passageiro")
-  hotel          String?
-  checkin        DateTime?         @db.Date
-  checkout       DateTime?         @db.Date
+  unidade          String?
+  inicio        DateTime?         @db.Date
+  fim       DateTime?         @db.Date
   horario        String?
   passeio        String?
   voo            String?
@@ -222,7 +222,7 @@ model Reserva {
   criadaEm       DateTime          @default(now()) @map("criada_em") @db.Timestamptz(3)
   mensagens      CampaignMessage[]
 
-  @@index([telefone, checkin, checkout])
+  @@index([telefone, inicio, fim])
   @@index([campaignId])
   @@map("reservas")
 }

@@ -206,7 +206,7 @@ describe('segurança da API', () => {
       data: {
         id: 'seg-csv',
         nome: 'CSV',
-        templateNome: 'volte_sempre_pos_estadia',
+        templateNome: 'volte_sempre_pos_atendimento',
         mensagens: {
           create: [
             {

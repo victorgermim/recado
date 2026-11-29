@@ -40,7 +40,7 @@ describe('chatwoot.service', () => {
         payload: [
           {
             id: 6,
-            name: 'Recepção · Pousada Exemplo',
+            name: 'Recepção · Clínica Exemplo',
             phone_number: '+5511900000001',
             provider: 'whatsapp_cloud',
             channel_type: 'Channel::Whatsapp',
@@ -61,7 +61,7 @@ describe('chatwoot.service', () => {
     expect(inboxes).toEqual([
       {
         id: 6,
-        nomeCaixa: 'Recepção · Pousada Exemplo',
+        nomeCaixa: 'Recepção · Clínica Exemplo',
         numero: '+5511900000001',
         provider: 'whatsapp_cloud',
         channelType: 'Channel::Whatsapp',

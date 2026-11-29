@@ -26,9 +26,9 @@ const optionalText = z.string().trim().max(500).optional().nullable();
 export const importRowSchema = z.object({
   nome: z.string().trim().min(1).max(200),
   telefone: z.string().trim().min(8).max(40),
-  hotel: optionalText,
-  checkin: optionalText,
-  checkout: optionalText,
+  unidade: optionalText,
+  inicio: optionalText,
+  fim: optionalText,
   horario: optionalText,
   passeio: optionalText,
   voo: optionalText,
@@ -172,11 +172,11 @@ export async function planImport(input: ImportInput, now = new Date()) {
     });
     const activeRules = rules.filter((r) => tplByName.has(r.templateNome));
     if (activeRules.length === 0) {
-      throw new ImportError('Nenhuma automação de check-in/check-out ativa com modelo válido.');
+      throw new ImportError('Nenhuma automação de início/fim ativa com modelo válido.');
     }
     for (const row of rows) {
       for (const rule of activeRules) {
-        const refDate = rule.referencia === 'checkin' ? row.dados.checkin : row.dados.checkout;
+        const refDate = rule.referencia === 'inicio' ? row.dados.inicio : row.dados.fim;
         const ts = automationTimestampInZone(
           refDate,
           rule.direcao === 'antes' ? 'antes' : 'depois',
@@ -188,7 +188,7 @@ export async function planImport(input: ImportInput, now = new Date()) {
         const variaveis = buildTemplateVariables(valoresDe(row), variaveisDo(rule.templateNome));
         let situacao: Situacao = 'ok';
         if (variaveis.some((v) => !v.trim())) situacao = 'sem_dados';
-        else if (rule.referencia === 'checkin' && toIsoDate(row.dados.checkin) < today) situacao = 'expirada';
+        else if (rule.referencia === 'inicio' && toIsoDate(row.dados.inicio) < today) situacao = 'expirada';
         else if (ts < now.getTime() - EXPIRA_APOS_MS) situacao = 'expirada';
         else if (ts < now.getTime()) situacao = 'atrasada';
         planned.push({
@@ -199,7 +199,7 @@ export async function planImport(input: ImportInput, now = new Date()) {
           templateNome: rule.templateNome,
           variaveis,
           agendadaPara: ts,
-          chave: buildDuplicateKey(row.telefone, row.dados.checkin, row.dados.checkout, rule.id),
+          chave: buildDuplicateKey(row.telefone, row.dados.inicio, row.dados.fim, rule.id),
           situacao,
         });
       }
@@ -220,7 +220,7 @@ export async function planImport(input: ImportInput, now = new Date()) {
         templateNome,
         variaveis,
         agendadaPara: input.agendadaPara ?? null,
-        chave: buildDuplicateKey(row.telefone, row.dados.checkin, row.dados.checkout, tpl.id),
+        chave: buildDuplicateKey(row.telefone, row.dados.inicio, row.dados.fim, tpl.id),
         situacao: variaveis.some((v) => !v.trim()) ? 'sem_dados' : 'ok',
       });
     }
@@ -321,8 +321,8 @@ export function serializePreview(plan: ImportPlan) {
   return { resumo: plan.resumo, atencao };
 }
 
-function reservaKey(telefone: string, checkin: string, checkout: string, nome: string) {
-  return `${telefone}|${checkin}|${checkout}|${nome.trim().toLowerCase()}`;
+function reservaKey(telefone: string, inicio: string, fim: string, nome: string) {
+  return `${telefone}|${inicio}|${fim}|${nome.trim().toLowerCase()}`;
 }
 
 const isoToDate = (iso: string) => (iso ? new Date(`${iso}T00:00:00.000Z`) : null);
@@ -422,21 +422,21 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
             atualizado_em = ${now}`;
       }
 
-      // Reservas: registra todas as estadias válidas da lista (inclusive acompanhantes da família).
+      // Reservas: registra todos os atendimentos válidos da lista (inclusive acompanhantes da família).
       const existingReservas = await tx.reserva.findMany({
         where: { telefone: { in: phones } },
-        select: { id: true, telefone: true, checkin: true, checkout: true, nomePassageiro: true },
+        select: { id: true, telefone: true, inicio: true, fim: true, nomePassageiro: true },
       });
       const toIso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : '');
       const reservaIdByKey = new Map(
-        existingReservas.map((r) => [reservaKey(r.telefone, toIso(r.checkin), toIso(r.checkout), r.nomePassageiro), r.id])
+        existingReservas.map((r) => [reservaKey(r.telefone, toIso(r.inicio), toIso(r.fim), r.nomePassageiro), r.id])
       );
       const reservaIdByLinha = new Map<number, string>();
       const novasReservas: Array<Record<string, unknown>> = [];
       for (const r of plan.rows) {
-        const checkinIso = toIsoDate(r.dados.checkin);
-        const checkoutIso = toIsoDate(r.dados.checkout);
-        const key = reservaKey(r.telefone, checkinIso, checkoutIso, r.dados.nome);
+        const inicioIso = toIsoDate(r.dados.inicio);
+        const fimIso = toIsoDate(r.dados.fim);
+        const key = reservaKey(r.telefone, inicioIso, fimIso, r.dados.nome);
         let id = reservaIdByKey.get(key);
         if (!id) {
           id = `r-${randomUUID()}`;
@@ -445,9 +445,9 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
             id,
             telefone: r.telefone,
             nomePassageiro: r.dados.nome,
-            hotel: r.dados.hotel || null,
-            checkin: isoToDate(checkinIso),
-            checkout: isoToDate(checkoutIso),
+            unidade: r.dados.unidade || null,
+            inicio: isoToDate(inicioIso),
+            fim: isoToDate(fimIso),
             horario: r.dados.horario || null,
             passeio: r.dados.passeio || null,
             voo: r.dados.voo || null,
@@ -473,8 +473,8 @@ export async function commitImport(input: ImportInput, now = new Date()): Promis
             nome: m.nome,
             telefone: m.telefone,
             variaveis: m.variaveis,
-            checkin: r.dados.checkin ?? null,
-            checkout: r.dados.checkout ?? null,
+            inicio: r.dados.inicio ?? null,
+            fim: r.dados.fim ?? null,
             agendadaPara: m.agendadaPara ? new Date(m.agendadaPara) : null,
             status: 'na_fila',
             reservaId: reservaIdByLinha.get(m.linha)!,

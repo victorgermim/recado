@@ -74,7 +74,7 @@ async function createRealCampaign(opts: {
       id,
       nome: `Campanha ${id}`,
       canal: 'chatwoot',
-      templateNome: opts.templateNome ?? 'boas_vindas_checkin',
+      templateNome: opts.templateNome ?? 'boas_vindas_inicio',
       corpoCustomizado: opts.corpoCustomizado ?? null,
       cadencia: opts.cadencia ?? 'segura',
       criadaEm: opts.criadaEm ?? at(-60 * SEC),
@@ -84,7 +84,7 @@ async function createRealCampaign(opts: {
           id: `${id}-${String(idx).padStart(4, '0')}`,
           nome: m.nome,
           telefone: m.telefone,
-          variaveis: [m.nome, 'Pousada Exemplo', '28/11', 'G3 1450'],
+          variaveis: [m.nome, 'Clínica Exemplo', '28/11', 'G3 1450'],
           agendadaPara: m.agendadaPara ?? null,
           status: m.status ?? 'na_fila',
         })),
@@ -371,17 +371,17 @@ describe('dispatch.worker (fila no banco, cadência por número)', () => {
     const [m1, m2] = await messagesOf(campId);
     await prisma.campaignMessage.update({
       where: { id: m1.id },
-      data: { templateNome: 'volte_sempre_pos_estadia', variaveis: ['Carla', 'Pousada Exemplo'] },
+      data: { templateNome: 'volte_sempre_pos_atendimento', variaveis: ['Carla', 'Clínica Exemplo'] },
     });
     await prisma.campaignMessage.update({
       where: { id: m2.id },
-      data: { templateNome: 'volte_sempre_pos_estadia', corpoCustomizado: 'Só para {{1}}', variaveis: ['Davi'] },
+      data: { templateNome: 'volte_sempre_pos_atendimento', corpoCustomizado: 'Só para {{1}}', variaveis: ['Davi'] },
     });
     mockedSend.mockResolvedValue({ messageId: 1, conversationId: 2, contactId: 3 } as any);
 
     await sendNextMessage('default', T0);
-    const volteSempre = await prisma.template.findUniqueOrThrow({ where: { nome: 'volte_sempre_pos_estadia' } });
-    expect(mockedSend.mock.calls[0][3]).toBe(volteSempre.corpo.replace('{{1}}', 'Carla').replace('{{2}}', 'Pousada Exemplo').trim());
+    const volteSempre = await prisma.template.findUniqueOrThrow({ where: { nome: 'volte_sempre_pos_atendimento' } });
+    expect(mockedSend.mock.calls[0][3]).toBe(volteSempre.corpo.replace('{{1}}', 'Carla').replace('{{2}}', 'Clínica Exemplo').trim());
     await sendNextMessage('default', at(3600 * SEC));
     expect(mockedSend.mock.calls[1][3]).toBe('Só para Davi');
   });
@@ -392,7 +392,7 @@ describe('dispatch.worker (fila no banco, cadência por número)', () => {
       mensagens: [{ nome: 'Aguardando Campanha', telefone: '5511999110001' }],
     });
     await createRealCampaign({
-      mensagens: [{ nome: 'Aguardando Checkin', telefone: '5511999110002', agendadaPara: at(3600 * SEC) }],
+      mensagens: [{ nome: 'Aguardando Inicio', telefone: '5511999110002', agendadaPara: at(3600 * SEC) }],
     });
 
     expect(await sendNextMessage('default', T0)).toEqual({ resultado: 'fila_vazia' });

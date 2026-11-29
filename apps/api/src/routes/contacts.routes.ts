@@ -115,9 +115,9 @@ function serializeReserva(r: any, admin: boolean) {
   return {
     id: r.id,
     nomePassageiro: r.nomePassageiro,
-    hotel: r.hotel ?? undefined,
-    checkin: isoDay(r.checkin),
-    checkout: isoDay(r.checkout),
+    unidade: r.unidade ?? undefined,
+    inicio: isoDay(r.inicio),
+    fim: isoDay(r.fim),
     horario: r.horario ?? undefined,
     passeio: r.passeio ?? undefined,
     voo: r.voo ?? undefined,
@@ -193,7 +193,7 @@ export async function contactsRoutes(app: FastifyInstance) {
     return { ok: true, telefone };
   });
 
-  /** Clientes (um por telefone), com a última estadia e o próximo envio agendado. */
+  /** Clientes (um por telefone), com o último atendimento e o próximo envio agendado. */
   app.get('/api/contacts', { preHandler: requireAuth }, async (request, reply) => {
     const parsed = listQuerySchema.safeParse(request.query);
     if (!parsed.success) return reply.status(400).send({ error: 'Filtros inválidos.' });
@@ -226,7 +226,7 @@ export async function contactsRoutes(app: FastifyInstance) {
     const [ultimas, pendentes] = await Promise.all([
       prisma.reserva.findMany({
         where: { telefone: { in: phones } },
-        orderBy: [{ telefone: 'asc' }, { checkin: { sort: 'desc', nulls: 'last' } }, { criadaEm: 'desc' }],
+        orderBy: [{ telefone: 'asc' }, { inicio: { sort: 'desc', nulls: 'last' } }, { criadaEm: 'desc' }],
         distinct: ['telefone'],
       }),
       prisma.campaignMessage.groupBy({
@@ -292,7 +292,7 @@ export async function contactsRoutes(app: FastifyInstance) {
     return reply.status(201).send({ cliente: serializeContact(created, isAdmin(request)) });
   });
 
-  /** Ficha do cliente: cadastro, estadias e todas as mensagens (de todos os envios). */
+  /** Ficha do cliente: cadastro, atendimentos e todas as mensagens (de todos os envios). */
   app.get('/api/contacts/:telefone', { preHandler: requireAuth }, async (request, reply) => {
     const telefone = normalizePhoneParam((request.params as { telefone: string }).telefone);
     if (!telefone) return reply.status(400).send({ error: 'Telefone inválido.' });
@@ -301,7 +301,7 @@ export async function contactsRoutes(app: FastifyInstance) {
     const [reservas, mensagens] = await Promise.all([
       prisma.reserva.findMany({
         where: { telefone },
-        orderBy: [{ checkin: { sort: 'desc', nulls: 'last' } }, { criadaEm: 'desc' }],
+        orderBy: [{ inicio: { sort: 'desc', nulls: 'last' } }, { criadaEm: 'desc' }],
       }),
       prisma.campaignMessage.findMany({
         where: { telefone },

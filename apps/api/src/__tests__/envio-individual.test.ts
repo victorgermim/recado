@@ -84,9 +84,9 @@ describe('adiantar envio e mensagem individual', () => {
             {
               id: 'ind-r1',
               nomePassageiro: 'Ana Souza',
-              hotel: 'Pousada Exemplo',
-              checkin: new Date('2026-12-10'),
-              checkout: new Date('2026-12-15'),
+              unidade: 'Clínica Exemplo',
+              inicio: new Date('2026-12-10'),
+              fim: new Date('2026-12-15'),
               voo: 'G3 1450',
             },
           ],
@@ -111,7 +111,7 @@ describe('adiantar envio e mensagem individual', () => {
       data: {
         id: 'ind-camp',
         nome: 'Lista dezembro',
-        templateNome: 'boas_vindas_checkin',
+        templateNome: 'boas_vindas_inicio',
         criadaEm: new Date('2026-11-01T12:00:00Z'),
         agendadaPara: new Date('2026-12-08T12:00:00Z'),
         mensagens: {
@@ -120,14 +120,14 @@ describe('adiantar envio e mensagem individual', () => {
               id: 'ind-camp-0',
               nome: 'Outro',
               telefone: '5511977000009',
-              variaveis: ['Outro', 'Hotel', '10/12', 'G3'],
+              variaveis: ['Outro', 'Unidade', '10/12', 'G3'],
               agendadaPara: new Date('2026-12-08T12:00:00Z'),
             },
             {
               id: 'ind-camp-1',
               nome: 'Ana Souza',
               telefone: TEL,
-              variaveis: ['Ana', 'Pousada Exemplo', '10/12/2026'],
+              variaveis: ['Ana', 'Clínica Exemplo', '10/12/2026'],
               agendadaPara: new Date('2026-12-08T12:00:00Z'),
             },
           ],
@@ -164,20 +164,20 @@ describe('adiantar envio e mensagem individual', () => {
   });
 
   it('mensagem nova para um cliente: variáveis do cadastro, envio do dia reaproveitado e prioridade', async () => {
-    const res = await post(`/api/contacts/${TEL}/messages`, { template: 'boas_vindas_checkin' });
+    const res = await post(`/api/contacts/${TEL}/messages`, { template: 'boas_vindas_inicio' });
     expect(res.statusCode).toBe(201);
     const { mensagem, campanha } = res.json();
     expect(mensagem).toMatchObject({
       telefone: TEL,
       tipo: 'individual',
       prioridade: 10,
-      template: 'boas_vindas_checkin',
-      variaveis: ['Ana', 'Pousada Exemplo', '10/12/2026'],
+      template: 'boas_vindas_inicio',
+      variaveis: ['Ana', 'Clínica Exemplo', '10/12/2026'],
     });
     expect(campanha.nome).toMatch(/^Envios individuais · \d{2}\/\d{2}$/);
 
     const segunda = await post(`/api/contacts/${TEL}/messages`, {
-      template: 'volte_sempre_pos_estadia',
+      template: 'volte_sempre_pos_atendimento',
       corpoCustomizado: 'Oi {{1}}, obrigado!',
     });
     expect(segunda.json().campanha.id).toBe(campanha.id);
@@ -189,27 +189,27 @@ describe('adiantar envio e mensagem individual', () => {
 
   it('pede as variáveis que faltam; recusa modelo, cliente, número e telefone inválidos e quem saiu', async () => {
     await prisma.reserva.deleteMany({ where: { telefone: TEL } });
-    const faltando = await post(`/api/contacts/${TEL}/messages`, { template: 'boas_vindas_checkin' });
+    const faltando = await post(`/api/contacts/${TEL}/messages`, { template: 'boas_vindas_inicio' });
     expect(faltando.statusCode).toBe(400);
-    expect(faltando.json()).toMatchObject({ faltando: ['hotel', 'checkin'] });
+    expect(faltando.json()).toMatchObject({ faltando: ['unidade', 'inicio'] });
 
     const ok = await post(`/api/contacts/${TEL}/messages`, {
-      template: 'boas_vindas_checkin',
-      variaveis: ['Ana', 'Hotel X', '10/12'],
+      template: 'boas_vindas_inicio',
+      variaveis: ['Ana', 'Clínica X', '10/12'],
     });
     expect(ok.statusCode).toBe(201);
 
     expect((await post(`/api/contacts/${TEL}/messages`, {})).statusCode).toBe(400);
     expect((await post(`/api/contacts/${TEL}/messages`, { template: 'nao_existe' })).statusCode).toBe(400);
-    expect((await post('/api/contacts/123/messages', { template: 'volte_sempre_pos_estadia' })).statusCode).toBe(400);
-    expect((await post('/api/contacts/5511977000099/messages', { template: 'volte_sempre_pos_estadia' })).statusCode).toBe(404);
+    expect((await post('/api/contacts/123/messages', { template: 'volte_sempre_pos_atendimento' })).statusCode).toBe(400);
+    expect((await post('/api/contacts/5511977000099/messages', { template: 'volte_sempre_pos_atendimento' })).statusCode).toBe(404);
     expect(
-      (await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_estadia', variaveis: ['A', 'B'], senderId: 'x' }))
+      (await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_atendimento', variaveis: ['A', 'B'], senderId: 'x' }))
         .statusCode
     ).toBe(400);
 
     await prisma.contact.update({ where: { telefone: TEL }, data: { optOut: true } });
-    const saiu = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_estadia', variaveis: ['A', 'B'] });
+    const saiu = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_atendimento', variaveis: ['A', 'B'] });
     expect(saiu.statusCode).toBe(409);
   });
 
@@ -227,7 +227,7 @@ describe('adiantar envio e mensagem individual', () => {
     await prisma.contact.update({ where: { telefone: TEL }, data: { nome: null } });
     const nomes: string[] = [];
     for (const n of numeros) {
-      const res = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_estadia', senderId: n.id });
+      const res = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_atendimento', senderId: n.id });
       expect(res.statusCode).toBe(201);
       nomes.push(res.json().campanha.nome);
       expect(res.json().mensagem.nome).toBe('Ana Souza'); // da reserva
@@ -238,9 +238,9 @@ describe('adiantar envio e mensagem individual', () => {
 
     // Sem nome nem reserva: o telefone identifica; variáveis a menos contam como faltando.
     await prisma.reserva.deleteMany({ where: { telefone: TEL } });
-    const curto = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_estadia', variaveis: ['Ana'] });
-    expect(curto.json().faltando).toEqual(['hotel']);
-    const semNome = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_estadia', variaveis: ['Ana', 'Hotel'] });
+    const curto = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_atendimento', variaveis: ['Ana'] });
+    expect(curto.json().faltando).toEqual(['unidade']);
+    const semNome = await post(`/api/contacts/${TEL}/messages`, { template: 'volte_sempre_pos_atendimento', variaveis: ['Ana', 'Unidade'] });
     expect(semNome.json().mensagem.nome).toBe(TEL);
     expect((await app.inject({ method: 'POST', url: `/api/contacts/${TEL}/messages`, headers: auth() })).statusCode).toBe(400);
   });

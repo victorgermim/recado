@@ -47,7 +47,7 @@ export async function messagesRoutes(app: FastifyInstance) {
   });
 
   /**
-   * Mensagem nova só para um cliente. As variáveis vêm do cadastro e da última estadia (ou do
+   * Mensagem nova só para um cliente. As variáveis vêm do cadastro e do último atendimento (ou do
    * operador). Entra no envio do dia "Envios individuais" (um por número escolhido).
    */
   app.post('/api/contacts/:telefone/messages', { preHandler: requireAuth }, async (request, reply) => {
@@ -71,19 +71,19 @@ export async function messagesRoutes(app: FastifyInstance) {
 
     const reserva = await prisma.reserva.findFirst({
       where: { telefone: phone.numero },
-      orderBy: [{ checkin: { sort: 'desc', nulls: 'last' } }, { criadaEm: 'desc' }],
+      orderBy: [{ inicio: { sort: 'desc', nulls: 'last' } }, { criadaEm: 'desc' }],
     });
     const nomes = template.variaveis as string[];
-    const checkin = brDate(reserva?.checkin ?? null);
-    const checkout = brDate(reserva?.checkout ?? null);
+    const inicio = brDate(reserva?.inicio ?? null);
+    const fim = brDate(reserva?.fim ?? null);
     const variaveis =
       body.variaveis ??
       buildTemplateVariables(
         {
           nome: contato.nome ?? reserva?.nomePassageiro,
-          hotel: reserva?.hotel,
-          checkin,
-          checkout,
+          unidade: reserva?.unidade,
+          inicio,
+          fim,
           horario: reserva?.horario,
           passeio: reserva?.passeio,
           voo: reserva?.voo,
@@ -116,15 +116,15 @@ export async function messagesRoutes(app: FastifyInstance) {
         nome: contato.nome ?? reserva?.nomePassageiro ?? phone.numero,
         telefone: phone.numero,
         variaveis,
-        checkin: checkin || null,
-        checkout: checkout || null,
+        inicio: inicio || null,
+        fim: fim || null,
         status: 'na_fila',
         tipo: 'individual',
         templateNome: template.nome,
         corpoCustomizado: body.corpoCustomizado ?? null,
         prioridade: PRIORIDADE_ALTA,
         reservaId: reserva?.id ?? null,
-        chaveDuplicata: buildDuplicateKey(phone.numero, checkin, checkout, template.id),
+        chaveDuplicata: buildDuplicateKey(phone.numero, inicio, fim, template.id),
       },
     });
     notifyDispatch();
